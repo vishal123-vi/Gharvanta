@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { pathToFileURL } from 'url';
 import { connectDB } from '../config/db.js';
 import { Category } from '../models/Category.js';
 import { Product } from '../models/Product.js';
@@ -36,9 +37,10 @@ const CATEGORIES = [
   },
 ];
 
-async function seed() {
-  await connectDB();
-
+/**
+ * Populate categories, sample homemade products, and default admin account.
+ */
+export async function seedSampleData() {
   console.log('Seeding categories...');
   const categoryMap = {};
   for (const cat of CATEGORIES) {
@@ -201,11 +203,16 @@ async function seed() {
     console.log('Admin already exists -> Phone: 9999999999');
   }
 
-  await mongoose.disconnect();
   console.log('Seeding complete!');
 }
 
-seed().catch((err) => {
-  console.error('Seed error:', err.message);
-  process.exit(1);
-});
+const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isCli) {
+  connectDB()
+    .then(() => seedSampleData())
+    .then(() => mongoose.disconnect())
+    .catch((err) => {
+      console.error('Seed error:', err.message);
+      process.exit(1);
+    });
+}

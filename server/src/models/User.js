@@ -41,7 +41,16 @@ const userSchema = new mongoose.Schema(
       trim: true,
       match: [/^[6-9]\d{9}$/, 'Valid 10-digit mobile number required'],
     },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Valid email address required'],
+    },
     passwordHash: { type: String, required: true, select: false },
+    acceptedTermsAt: { type: Date, default: null },
     role: {
       type: String,
       enum: ['customer', 'admin'],

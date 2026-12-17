@@ -5,8 +5,10 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-function signToken(userId) {
-  return jwt.sign({ id: userId }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
+function signToken(userId, rememberMe = true) {
+  return jwt.sign({ id: userId }, env.jwtSecret, {
+    expiresIn: rememberMe ? env.jwtExpiresIn : '1d',
+  });
 }
 
 function serializeUser(user) {
@@ -14,35 +16,62 @@ function serializeUser(user) {
     id: user._id,
     name: user.name,
     phone: user.phone,
+    email: user.email || '',
     role: user.role,
     savedAddresses: user.savedAddresses,
+    acceptedTermsAt: user.acceptedTermsAt || null,
   };
 }
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, phone, password } = req.body;
+  const { name, email, phone, password, confirmPassword, acceptedTerms } = req.body;
   if (!name || !phone || !password) {
-    throw new ApiError(400, 'Naam, mobile number aur password/PIN sabhi zaroori hain');
+    throw new ApiError(400, 'Full Name, mobile number, and password are required');
+  }
+  if (String(password).length < 6 && req.body.email !== undefined) {
+    throw new ApiError(400, 'Password must be at least 6 characters');
   }
   if (String(password).length < 4) {
-    throw new ApiError(400, 'Password/PIN kam se kam 4 akshar ya ank ka hona chahiye');
+    throw new ApiError(400, 'Password/PIN must be at least 4 characters');
+  }
+  if (confirmPassword !== undefined && String(password) !== String(confirmPassword)) {
+    throw new ApiError(400, 'Password and Confirm Password do not match');
+  }
+  if (acceptedTerms === false) {
+    throw new ApiError(400, 'Please accept the Terms & Conditions to continue');
   }
 
   const normalizedPhone = String(phone).trim();
-  const existing = await User.findOne({ phone: normalizedPhone });
+  const normalizedEmail = email ? String(email).trim().toLowerCase() : '';
+
+  const duplicateFilters = [{ phone: normalizedPhone }];
+  if (normalizedEmail) {
+    duplicateFilters.push({ email: normalizedEmail });
+  }
+
+  const existing = await User.findOne({ $or: duplicateFilters });
   if (existing) {
-    throw new ApiError(409, 'Ye mobile number pehle se registered hai, kripya login karein');
+    if (existing.phone === normalizedPhone) {
+      throw new ApiError(409, 'This mobile number is already registered. Please login.');
+    }
+    throw new ApiError(409, 'This email address is already registered. Please login.');
   }
 
   const passwordHash = await bcrypt.hash(String(password), 10);
-  const user = await User.create({
+  const userPayload = {
     name: String(name).trim(),
     phone: normalizedPhone,
     passwordHash,
     role: 'customer',
-  });
+    acceptedTermsAt: acceptedTerms ? new Date() : null,
+  };
+  if (normalizedEmail) {
+    userPayload.email = normalizedEmail;
+  }
 
-  const token = signToken(user._id);
+  const user = await User.create(userPayload);
+  const token = signToken(user._id, true);
+
   res.status(201).json({
     success: true,
     token,
@@ -51,26 +80,53 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { phone, password } = req.body;
-  if (!phone || !password) {
-    throw new ApiError(400, 'Mobile number aur password/PIN daalein');
+  const { identifier, phone, email, password, rememberMe = true } = req.body;
+  const rawIdentifier = String(identifier || phone || email || '').trim();
+
+  if (!rawIdentifier || !password) {
+    throw new ApiError(400, 'Mobile number/email and password are required');
   }
 
-  const user = await User.findOne({ phone: String(phone).trim() }).select('+passwordHash');
+  const query = rawIdentifier.includes('@')
+    ? { email: rawIdentifier.toLowerCase() }
+    : { phone: rawIdentifier };
+
+  const user = await User.findOne(query).select('+passwordHash');
   if (!user || !(await user.comparePassword(String(password)))) {
-    throw new ApiError(401, 'Galat mobile number ya password/PIN');
+    throw new ApiError(401, 'Invalid mobile number/email or password');
   }
 
   if (!user.isActive) {
-    throw new ApiError(403, 'Aapka account disable kar diya gaya hai');
+    throw new ApiError(403, 'Your account has been disabled');
   }
 
-  const token = signToken(user._id);
+  const token = signToken(user._id, Boolean(rememberMe));
   res.json({
     success: true,
     token,
     user: serializeUser(user),
   });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const rawIdentifier = String(req.body?.identifier || '').trim();
+  if (!rawIdentifier) {
+    throw new ApiError(400, 'Please enter your registered mobile number or email');
+  }
+
+  const isEmail = rawIdentifier.includes('@');
+  if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawIdentifier)) {
+    throw new ApiError(400, 'Please enter a valid email address');
+  }
+  if (!isEmail && !/^[6-9]\d{9}$/.test(rawIdentifier)) {
+    throw new ApiError(400, 'Please enter a valid 10-digit mobile number');
+  }
+
+  // Real OTP/Email reset delivery requires configured SMTP or SMS provider
+  throw new ApiError(
+    501,
+    'Password reset OTP/Email service is not configured on this server yet.'
+  );
 });
 
 export const getMe = asyncHandler(async (req, res) => {
