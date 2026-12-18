@@ -1,24 +1,43 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authApi } from '../api/authApi';
 
+const TOKEN_KEY = 'gharvanta_token';
+const SAVED_ID_KEY = 'gharvanta_saved_identifier';
+const REMEMBER_KEY = 'gharvanta_remember_me';
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [savedIdentifier, setSavedIdentifier] = useState(
+    () => localStorage.getItem(SAVED_ID_KEY) || ''
+  );
+  const [rememberMePref, setRememberMePref] = useState(
+    () => localStorage.getItem(REMEMBER_KEY) !== 'false'
+  );
 
   const loadUser = useCallback(async () => {
-    const token = localStorage.getItem('gharvanta_token');
+    const token =
+      localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+
     if (!token) {
       setUser(null);
       setLoading(false);
       return;
     }
+
+    // Mirror session token into localStorage so axiosClient interceptor finds it cleanly
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+
     try {
       const data = await authApi.getMe();
       setUser(data.user);
     } catch {
-      localStorage.removeItem('gharvanta_token');
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
       setUser(null);
     } finally {
       setLoading(false);
@@ -29,22 +48,46 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [loadUser]);
 
-  const login = async (phone, password) => {
-    const data = await authApi.login({ phone, password });
-    localStorage.setItem('gharvanta_token', data.token);
+  const login = async ({ identifier, password, rememberMe }) => {
+    const data = await authApi.login({ identifier, password, rememberMe });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(REMEMBER_KEY, rememberMe ? 'true' : 'false');
+    setRememberMePref(Boolean(rememberMe));
+
+    if (rememberMe) {
+      localStorage.setItem(SAVED_ID_KEY, identifier);
+      setSavedIdentifier(identifier);
+    } else {
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.removeItem(SAVED_ID_KEY);
+      setSavedIdentifier('');
+    }
+
     setUser(data.user);
     return data.user;
   };
 
-  const register = async (name, phone, password) => {
-    const data = await authApi.register({ name, phone, password });
-    localStorage.setItem('gharvanta_token', data.token);
+  const register = async ({ name, email, phone, password, confirmPassword, acceptedTerms }) => {
+    const data = await authApi.register({
+      name,
+      email,
+      phone,
+      password,
+      confirmPassword,
+      acceptedTerms,
+    });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(REMEMBER_KEY, 'true');
+    localStorage.setItem(SAVED_ID_KEY, phone);
+    setRememberMePref(true);
+    setSavedIdentifier(phone);
     setUser(data.user);
     return data.user;
   };
 
   const logout = () => {
-    localStorage.removeItem('gharvanta_token');
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
     setUser(null);
   };
 
@@ -53,11 +96,11 @@ export function AuthProvider({ children }) {
       value={{
         user,
         loading,
-        isAdmin: user?.role === 'admin',
+        savedIdentifier,
+        rememberMePref,
         login,
         register,
         logout,
-        refreshUser: loadUser,
       }}
     >
       {children}
