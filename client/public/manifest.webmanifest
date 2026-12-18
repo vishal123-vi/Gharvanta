@@ -1,0 +1,17 @@
+{
+  "name": "Gharwanta",
+  "short_name": "Gharwanta",
+  "description": "Apne Ghar Ka, Apno Ke Liye — Homemade Products Marketplace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F2",
+  "theme_color": "#166534",
+  "icons": [
+    {
+      "src": "/gharwanta-logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

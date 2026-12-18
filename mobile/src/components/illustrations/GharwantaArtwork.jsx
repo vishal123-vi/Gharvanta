@@ -1,39 +1,32 @@
 import React from 'react';
+import { Image, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
-import { COLORS } from '../../theme/tokens';
+
+const gharwantaLogoSource = require('../../../assets/gharwanta-logo.jpg');
 
 /**
- * Gharwanta brand logo: home roof + artisanal earthen jar + fresh leaf.
+ * Official Gharwanta circular brand logo.
  */
 export function GharwantaLogo({ size = 88 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 120 120" fill="none">
-      <Circle cx="60" cy="60" r="56" fill={COLORS.primary} />
-      <Circle cx="60" cy="60" r="49" fill="#92400E" opacity={0.35} />
-      {/* Home roof */}
-      <Path
-        d="M28 54L60 28L92 54"
-        stroke={COLORS.primaryLight}
-        strokeWidth="6.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        overflow: 'hidden',
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E6E0D0',
+      }}
+    >
+      <Image
+        source={gharwantaLogoSource}
+        style={{ width: size, height: size }}
+        resizeMode="cover"
+        accessibilityLabel="Gharwanta logo"
       />
-      {/* Traditional earthen jar */}
-      <Path
-        d="M44 56H76L73 63C80 68 83 76 80 86C78 93 70 97 60 97C50 97 42 93 40 86C37 76 40 68 47 63L44 56Z"
-        fill="#FFFBEB"
-      />
-      <Rect x="42" y="51" width="36" height="7" rx="3.5" fill={COLORS.primaryLight} />
-      {/* Fresh handmade leaf */}
-      <Path
-        d="M60 72C60 72 70 70 72 79C64 82 60 78 60 72Z"
-        fill={COLORS.secondary}
-      />
-      <Path
-        d="M60 75C60 75 51 73 49 81C56 84 60 80 60 75Z"
-        fill="#4ADE80"
-      />
-    </Svg>
+    </View>
   );
 }
 
