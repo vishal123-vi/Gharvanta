@@ -94,16 +94,8 @@ export function LoginPage() {
             </button>
           </div>
 
-          <div className="mt-1">
+          <div className="mt-1 pb-2">
             <GharwantaLogo />
-          </div>
-
-          <div className="mt-2.5 flex items-center justify-center gap-2.5 px-2">
-            <span className="h-px flex-1 bg-[#D8D4C5]" />
-            <span className="text-[11px] font-semibold tracking-wide text-[#5B5D54]">
-              {t.marketplaceSubtitle}
-            </span>
-            <span className="h-px flex-1 bg-[#D8D4C5]" />
           </div>
         </div>
 

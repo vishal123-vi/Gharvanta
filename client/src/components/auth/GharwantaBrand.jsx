@@ -1,67 +1,21 @@
+import gharwantaLogoImg from '../../assets/gharwanta-logo.jpg';
+
 /**
- * Gharwanta house + leaf emblem matching the brand's golden-oak roof and forest-green wordmark.
+ * Official Gharwanta circular brand logo.
  */
 export function GharwantaLogo({ compact = false }) {
   return (
     <div className="flex flex-col items-center text-center select-none">
-      <svg
-        viewBox="0 0 96 64"
-        fill="none"
-        className={compact ? 'h-11 w-16' : 'h-14 w-22'}
-        aria-hidden="true"
-      >
-        {/* Left fresh leaf */}
-        <path
-          d="M27 28C22 25 19 18 22 12C28 14 31 20 29 27Z"
-          fill="#1B6E36"
-        />
-        {/* Right subtle leaf */}
-        <path
-          d="M68 25C71 19 76 16 80 18C79 24 75 27 69 27Z"
-          fill="#2D8A4E"
-        />
-        {/* House walls */}
-        <path
-          d="M26 30H70V54C70 56.2 68.2 58 66 58H30C27.8 58 26 56.2 26 54V30Z"
-          fill="#FFFDF6"
-          stroke="#E3DAC6"
-          strokeWidth="2"
-        />
-        {/* Golden warm roof */}
-        <path
-          d="M17 33L48 9L79 33"
-          stroke="#D69527"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M22 31L48 11L74 31"
-          stroke="#E8AE3E"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* 4-pane cozy home window */}
-        <rect x="40" y="33" width="7" height="7" rx="1.2" fill="#D98B26" />
-        <rect x="49" y="33" width="7" height="7" rx="1.2" fill="#E6A135" />
-        <rect x="40" y="42" width="7" height="7" rx="1.2" fill="#E6A135" />
-        <rect x="49" y="42" width="7" height="7" rx="1.2" fill="#D98B26" />
-      </svg>
-
       <div
-        className={`font-brand font-black tracking-tight text-[#14632E] leading-none ${
-          compact ? 'text-[26px] mt-0.5' : 'text-[34px] mt-1'
+        className={`overflow-hidden rounded-full border border-[#E6E0D0] bg-white shadow-sm ${
+          compact ? 'h-20 w-20' : 'h-40 w-40'
         }`}
       >
-        Gharwanta
-      </div>
-      <div
-        className={`font-semibold text-[#3B3932] ${
-          compact ? 'text-[11px] mt-0.5' : 'text-[13px] mt-1'
-        }`}
-      >
-        Apne Ghar Ka, Apno Ke Liye <span aria-hidden="true">❤️</span>
+        <img
+          src={gharwantaLogoImg}
+          alt="Gharwanta - Apne Ghar Ka, Apno Ke Liye - Homemade Products Marketplace"
+          className="h-full w-full object-cover"
+        />
       </div>
     </div>
   );
