@@ -23,8 +23,10 @@ function serializeUser(user) {
   };
 }
 
+const PUBLIC_ROLES = ['customer', 'seller', 'delivery', 'restaurant'];
+
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, password, confirmPassword, acceptedTerms } = req.body;
+  const { name, email, phone, password, confirmPassword, acceptedTerms, role } = req.body;
   if (!name || !phone || !password) {
     throw new ApiError(400, 'Full Name, mobile number, and password are required');
   }
@@ -40,6 +42,8 @@ export const register = asyncHandler(async (req, res) => {
   if (acceptedTerms === false) {
     throw new ApiError(400, 'Please accept the Terms & Conditions to continue');
   }
+
+  const assignedRole = PUBLIC_ROLES.includes(role) ? role : 'customer';
 
   const normalizedPhone = String(phone).trim();
   const normalizedEmail = email ? String(email).trim().toLowerCase() : '';
@@ -62,7 +66,7 @@ export const register = asyncHandler(async (req, res) => {
     name: String(name).trim(),
     phone: normalizedPhone,
     passwordHash,
-    role: 'customer',
+    role: assignedRole,
     acceptedTermsAt: acceptedTerms ? new Date() : null,
   };
   if (normalizedEmail) {

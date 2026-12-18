@@ -67,7 +67,15 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const register = async ({ name, email, phone, password, confirmPassword, acceptedTerms }) => {
+  const register = async ({
+    name,
+    email,
+    phone,
+    password,
+    confirmPassword,
+    acceptedTerms,
+    role,
+  }) => {
     const data = await authApi.register({
       name,
       email,
@@ -75,6 +83,7 @@ export function AuthProvider({ children }) {
       password,
       confirmPassword,
       acceptedTerms,
+      role,
     });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(REMEMBER_KEY, 'true');

@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema(
     acceptedTermsAt: { type: Date, default: null },
     role: {
       type: String,
-      enum: ['customer', 'admin'],
+      enum: ['customer', 'seller', 'delivery', 'restaurant', 'admin'],
       default: 'customer',
     },
     savedAddresses: { type: [addressSchema], default: [] },

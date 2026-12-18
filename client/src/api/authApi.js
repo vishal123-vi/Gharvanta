@@ -1,7 +1,7 @@
 import { axiosClient } from './axiosClient';
 
 export const authApi = {
-  register: ({ name, email, phone, password, confirmPassword, acceptedTerms }) =>
+  register: ({ name, email, phone, password, confirmPassword, acceptedTerms, role }) =>
     axiosClient
       .post('/auth/register', {
         name,
@@ -10,6 +10,7 @@ export const authApi = {
         password,
         confirmPassword,
         acceptedTerms,
+        role,
       })
       .then((r) => r.data),
 

@@ -1,4 +1,6 @@
+import { CheckCircle2, LogOut, Mail, Phone, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { BotanicalCornerLeaves, GharwantaLogo } from '../components/auth/GharwantaBrand';
 import { useAuth } from '../context/AuthContext';
 
 export function WelcomePage() {
@@ -11,45 +13,53 @@ export function WelcomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F0E6] px-4 py-12 flex items-center justify-center">
-      <div className="w-full max-w-md rounded-xl border border-[#DFD2BE] bg-[#FCF9F4] p-7">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2F6F4E]">
-          Account Verified
+    <div className="min-h-screen bg-[#ECE9DF] sm:py-6 sm:px-4 flex justify-center">
+      <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden bg-[#FAF8F2] sm:rounded-[34px] sm:border sm:border-[#DFDCD0] sm:shadow-xl">
+        <div className="px-6 pt-8 pb-4">
+          <GharwantaLogo compact />
         </div>
 
-        <h1 className="font-editorial mt-2 text-3xl font-semibold text-[#1E1712]">
-          Namaste, {user?.name}
-        </h1>
-        <p className="mt-1.5 text-sm text-[#645345]">
-          You are signed in to your Gharvanta customer account.
-        </p>
-
-        <dl className="mt-6 divide-y divide-[#E7DAC7] border-y border-[#E7DAC7] text-sm">
-          <div className="flex justify-between py-3">
-            <dt className="text-[#726152]">Mobile</dt>
-            <dd className="font-medium text-[#1E1712]">{user?.phone}</dd>
+        <div className="mx-5 mt-2 rounded-3xl border border-[#E5E3DB] bg-white p-6 shadow-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#166534]">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Account Verified
           </div>
-          {user?.email ? (
-            <div className="flex justify-between py-3">
-              <dt className="text-[#726152]">Email</dt>
-              <dd className="font-medium text-[#1E1712]">{user.email}</dd>
+
+          <h1 className="font-brand mt-3 text-2xl font-black text-[#1C1F1A]">
+            Namaste, {user?.name}!
+          </h1>
+          <p className="mt-1 text-xs text-[#666960]">
+            Welcome to Gharwanta Homemade Products Marketplace.
+          </p>
+
+          <div className="mt-5 space-y-2.5 rounded-2xl bg-[#F6F5F0] p-4 text-sm text-[#1C1F1A]">
+            <div className="flex items-center gap-2.5">
+              <Phone className="h-4 w-4 text-[#166534]" />
+              <span className="font-semibold">+91 {user?.phone}</span>
             </div>
-          ) : null}
-          <div className="flex justify-between py-3">
-            <dt className="text-[#726152]">Account type</dt>
-            <dd className="font-medium capitalize text-[#1E1712]">
-              {user?.role || 'customer'}
-            </dd>
+            {user?.email ? (
+              <div className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 text-[#166534]" />
+                <span className="font-semibold">{user.email}</span>
+              </div>
+            ) : null}
+            <div className="flex items-center gap-2.5">
+              <Shield className="h-4 w-4 text-[#166534]" />
+              <span className="font-semibold capitalize">Role: {user?.role || 'customer'}</span>
+            </div>
           </div>
-        </dl>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-6 w-full rounded-lg border border-[#D4C3AE] bg-white py-2.5 text-sm font-medium text-[#3D3128] transition hover:bg-[#F1E8DA]"
-        >
-          Sign out
-        </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-5 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white text-sm font-extrabold text-red-700 hover:bg-red-50"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+        </div>
+
+        <BotanicalCornerLeaves />
       </div>
     </div>
   );

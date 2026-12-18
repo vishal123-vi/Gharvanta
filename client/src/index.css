@@ -1,23 +1,18 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
-    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-    --font-serif: "Fraunces", Georgia, Cambria, serif;
-  }
-
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    font-family: var(--font-sans);
-    background-color: #f6f0e6;
-    color: #1e1712;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #f4f2ea;
+    color: #1c1f1a;
   }
 }
 
-.font-editorial {
-  font-family: var(--font-serif);
+.font-brand {
+  font-family: "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
 }
