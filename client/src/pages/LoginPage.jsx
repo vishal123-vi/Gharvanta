@@ -1,4 +1,3 @@
-import { AlertCircle, Loader2, Lock, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/authApi';
@@ -18,7 +17,6 @@ export function LoginPage() {
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Forgot password modal state
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotIdentifier, setForgotIdentifier] = useState('');
   const [forgotStatus, setForgotStatus] = useState({ type: '', text: '' });
@@ -66,7 +64,7 @@ export function LoginPage() {
       const res = await authApi.forgotPassword(forgotIdentifier.trim());
       setForgotStatus({
         type: 'success',
-        text: res.message || 'Password reset instructions sent.',
+        text: res.message || 'Password reset request sent.',
       });
     } catch (err) {
       setForgotStatus({ type: 'error', text: err.message });
@@ -77,28 +75,26 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      title="Welcome Back"
-      subtitle="Sign in with your mobile number or email address."
+      title="Sign in to your account"
+      subtitle="Enter the mobile number or email you registered with."
     >
       {serverError ? (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{serverError}</span>
+        <div className="mb-4 rounded-lg border border-[#F2B8B5] bg-[#FDF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B42318]">
+          {serverError}
         </div>
       ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormField
           id="login-identifier"
-          label="Mobile Number or Email"
+          label="Mobile number or email"
           type="text"
           value={identifier}
           onChange={(e) => {
             setIdentifier(e.target.value);
             if (errors.identifier) setErrors((prev) => ({ ...prev, identifier: '' }));
           }}
-          placeholder="9876543210 or you@example.com"
-          icon={User}
+          placeholder="9876543210 or name@example.com"
           autoComplete="username"
           required
           error={errors.identifier}
@@ -114,21 +110,20 @@ export function LoginPage() {
             if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
           }}
           placeholder="Enter your password"
-          icon={Lock}
           autoComplete="current-password"
           required
           error={errors.password}
         />
 
-        <div className="flex items-center justify-between pt-0.5">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-700">
+        <div className="flex items-center justify-between pt-0.5 text-xs">
+          <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#4D3F34]">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-amber-300 accent-amber-700"
+              className="h-4 w-4 rounded border-[#CBB9A3] accent-[#9E3B16]"
             />
-            Remember Me
+            Keep me signed in
           </label>
 
           <button
@@ -138,75 +133,67 @@ export function LoginPage() {
               setForgotStatus({ type: '', text: '' });
               setForgotOpen(true);
             }}
-            className="text-xs font-bold text-amber-800 hover:text-amber-950 hover:underline"
+            className="font-medium text-[#9E3B16] hover:underline"
           >
-            Forgot Password?
+            Forgot password?
           </button>
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-amber-700 px-4 text-sm font-extrabold text-white shadow-md shadow-amber-900/15 transition hover:bg-amber-800 active:scale-[0.99] disabled:opacity-60"
+          className="mt-2 w-full rounded-lg bg-[#9E3B16] px-4 py-3 text-sm font-semibold text-[#FFFDF9] transition hover:bg-[#843011] disabled:opacity-60"
         >
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Signing In...
-            </>
-          ) : (
-            'Login'
-          )}
+          {submitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-stone-600">
-        Don&apos;t have an account?{' '}
-        <Link to="/register" className="font-extrabold text-amber-800 hover:underline">
-          Register Now
+      <p className="mt-6 text-sm text-[#645345]">
+        New to Gharvanta?{' '}
+        <Link to="/register" className="font-semibold text-[#9E3B16] hover:underline">
+          Create an account
         </Link>
       </p>
 
-      {/* Forgot Password Modal */}
       {forgotOpen ? (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1712]/50 p-4"
         >
-          <div className="w-full max-w-md rounded-3xl border border-amber-200 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-xl border border-[#DFD2BE] bg-[#FCF9F4] p-6 shadow-lg">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-black text-stone-900">Reset Password</h2>
+              <h2 className="font-editorial text-xl font-semibold text-[#1E1712]">
+                Reset password
+              </h2>
               <button
                 type="button"
                 onClick={() => setForgotOpen(false)}
-                className="rounded-lg p-1.5 text-stone-500 hover:bg-amber-50"
-                aria-label="Close"
+                className="text-xs font-medium text-[#6B5A4C] hover:text-[#1E1712]"
               >
-                <X className="h-4 w-4" />
+                Close
               </button>
             </div>
-            <p className="mt-1 text-xs text-stone-600">
+            <p className="mt-1 text-xs leading-relaxed text-[#645345]">
               Enter your registered mobile number or email to request a password reset.
             </p>
 
             <form onSubmit={handleForgotSubmit} className="mt-4 space-y-3.5">
               <FormField
                 id="forgot-identifier"
-                label="Mobile Number or Email"
+                label="Mobile number or email"
                 value={forgotIdentifier}
                 onChange={(e) => setForgotIdentifier(e.target.value)}
-                placeholder="9876543210 or you@example.com"
-                icon={User}
+                placeholder="9876543210 or name@example.com"
                 required
               />
 
               {forgotStatus.text ? (
                 <div
-                  className={`rounded-xl p-3 text-xs font-semibold ${
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium ${
                     forgotStatus.type === 'error'
-                      ? 'bg-red-50 text-red-700'
-                      : 'bg-emerald-50 text-emerald-800'
+                      ? 'border-[#F2B8B5] bg-[#FDF2F2] text-[#B42318]'
+                      : 'border-[#B7DFC5] bg-[#F0FAF3] text-[#1E623A]'
                   }`}
                 >
                   {forgotStatus.text}
@@ -217,16 +204,16 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setForgotOpen(false)}
-                  className="flex-1 rounded-xl border border-amber-200 py-2.5 text-sm font-bold text-stone-700 hover:bg-amber-50"
+                  className="flex-1 rounded-lg border border-[#D8C9B5] bg-white py-2.5 text-sm font-medium text-[#3D3128] hover:bg-[#F3ECE0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={forgotLoading}
-                  className="flex-1 rounded-xl bg-amber-700 py-2.5 text-sm font-extrabold text-white hover:bg-amber-800 disabled:opacity-60"
+                  className="flex-1 rounded-lg bg-[#9E3B16] py-2.5 text-sm font-semibold text-white hover:bg-[#843011] disabled:opacity-60"
                 >
-                  {forgotLoading ? 'Sending...' : 'Send Request'}
+                  {forgotLoading ? 'Sending...' : 'Send request'}
                 </button>
               </div>
             </form>

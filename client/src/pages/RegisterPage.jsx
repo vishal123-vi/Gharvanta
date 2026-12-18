@@ -1,4 +1,3 @@
-import { AlertCircle, Loader2, Lock, Mail, Phone, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthShell } from '../components/auth/AuthShell';
@@ -74,65 +73,63 @@ export function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create Account"
-      subtitle="Join Gharvanta to shop authentic homemade & handmade products."
+      title="Create your account"
+      subtitle="Takes less than a minute — save your details for faster orders."
     >
       {serverError ? (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{serverError}</span>
+        <div className="mb-4 rounded-lg border border-[#F2B8B5] bg-[#FDF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B42318]">
+          {serverError}
         </div>
       ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
         <FormField
           id="reg-name"
-          label="Full Name"
+          label="Full name"
           type="text"
           value={fullName}
           onChange={(e) => {
             setFullName(e.target.value);
             clearFieldError('fullName');
           }}
-          placeholder="e.g., Sunita Devi"
-          icon={User}
+          placeholder="Sunita Devi"
           autoComplete="name"
           required
           error={errors.fullName}
         />
 
-        <FormField
-          id="reg-email"
-          label="Email Address"
-          type="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            clearFieldError('email');
-          }}
-          placeholder="sunita@example.com"
-          icon={Mail}
-          autoComplete="email"
-          required
-          error={errors.email}
-        />
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <FormField
+            id="reg-phone"
+            label="Mobile number"
+            type="tel"
+            maxLength={10}
+            value={phone}
+            onChange={(e) => {
+              setPhone(e.target.value.replace(/\D/g, ''));
+              clearFieldError('phone');
+            }}
+            placeholder="10-digit number"
+            autoComplete="tel"
+            required
+            error={errors.phone}
+          />
 
-        <FormField
-          id="reg-phone"
-          label="Mobile Number"
-          type="tel"
-          maxLength={10}
-          value={phone}
-          onChange={(e) => {
-            setPhone(e.target.value.replace(/\D/g, ''));
-            clearFieldError('phone');
-          }}
-          placeholder="10-digit mobile number"
-          icon={Phone}
-          autoComplete="tel"
-          required
-          error={errors.phone}
-        />
+          <FormField
+            id="reg-email"
+            label="Email address"
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              clearFieldError('email');
+            }}
+            placeholder="name@example.com"
+            autoComplete="email"
+            required
+            error={errors.email}
+          />
+        </div>
 
         <FormField
           id="reg-password"
@@ -143,8 +140,8 @@ export function RegisterPage() {
             setPassword(e.target.value);
             clearFieldError('password');
           }}
-          placeholder="Minimum 6 characters"
-          icon={Lock}
+          placeholder="Create a password"
+          hint="Min. 6 characters"
           autoComplete="new-password"
           required
           error={errors.password}
@@ -152,22 +149,21 @@ export function RegisterPage() {
 
         <FormField
           id="reg-confirm-password"
-          label="Confirm Password"
+          label="Confirm password"
           type="password"
           value={confirmPassword}
           onChange={(e) => {
             setConfirmPassword(e.target.value);
             clearFieldError('confirmPassword');
           }}
-          placeholder="Re-enter your password"
-          icon={Lock}
+          placeholder="Re-enter password"
           autoComplete="new-password"
           required
           error={errors.confirmPassword}
         />
 
-        <div>
-          <label className="inline-flex cursor-pointer items-start gap-2.5 text-xs text-stone-700">
+        <div className="pt-1">
+          <label className="inline-flex cursor-pointer items-start gap-2.5 text-xs text-[#4D3F34]">
             <input
               type="checkbox"
               checked={acceptedTerms}
@@ -175,80 +171,70 @@ export function RegisterPage() {
                 setAcceptedTerms(e.target.checked);
                 clearFieldError('terms');
               }}
-              className="mt-0.5 h-4 w-4 rounded border-amber-300 accent-amber-700"
+              className="mt-0.5 h-4 w-4 rounded border-[#CBB9A3] accent-[#9E3B16]"
             />
             <span>
-              I agree to the{' '}
+              I agree to Gharvanta&apos;s{' '}
               <button
                 type="button"
                 onClick={() => setTermsOpen(true)}
-                className="font-bold text-amber-800 underline hover:text-amber-950"
+                className="font-semibold text-[#9E3B16] underline hover:text-[#7D2C0F]"
               >
                 Terms &amp; Conditions
               </button>
             </span>
           </label>
           {errors.terms ? (
-            <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-red-600">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              <span>{errors.terms}</span>
-            </p>
+            <p className="mt-1 text-xs font-medium text-[#B42318]">{errors.terms}</p>
           ) : null}
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-amber-700 px-4 text-sm font-extrabold text-white shadow-md shadow-amber-900/15 transition hover:bg-amber-800 active:scale-[0.99] disabled:opacity-60"
+          className="mt-2 w-full rounded-lg bg-[#9E3B16] px-4 py-3 text-sm font-semibold text-[#FFFDF9] transition hover:bg-[#843011] disabled:opacity-60"
         >
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Creating Account...
-            </>
-          ) : (
-            'Create Account'
-          )}
+          {submitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-stone-600">
-        Already have an account?{' '}
-        <Link to="/login" className="font-extrabold text-amber-800 hover:underline">
-          Login
+      <p className="mt-6 text-sm text-[#645345]">
+        Already registered?{' '}
+        <Link to="/login" className="font-semibold text-[#9E3B16] hover:underline">
+          Sign in
         </Link>
       </p>
 
-      {/* Terms Modal */}
       {termsOpen ? (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1712]/50 p-4"
         >
-          <div className="w-full max-w-md rounded-3xl border border-amber-200 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-xl border border-[#DFD2BE] bg-[#FCF9F4] p-6 shadow-lg">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-black text-stone-900">Terms &amp; Conditions</h2>
+              <h2 className="font-editorial text-xl font-semibold text-[#1E1712]">
+                Terms &amp; Conditions
+              </h2>
               <button
                 type="button"
                 onClick={() => setTermsOpen(false)}
-                className="rounded-lg p-1.5 text-stone-500 hover:bg-amber-50"
-                aria-label="Close"
+                className="text-xs font-medium text-[#6B5A4C] hover:text-[#1E1712]"
               >
-                <X className="h-4 w-4" />
+                Close
               </button>
             </div>
-            <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-stone-600">
+            <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#57473A]">
               <p>
-                1. Gharvanta connects customers with verified local home creators and makers of
-                homemade goods.
+                1. Gharvanta connects customers directly with local home makers preparing
+                traditional homemade products.
               </p>
               <p>
-                2. Please provide a valid mobile number and email address for order updates and
-                account recovery.
+                2. Please ensure your mobile number and email address are accurate for order
+                confirmation and delivery coordination.
               </p>
               <p>
-                3. Your credentials are encrypted and stored securely on the Gharvanta server.
+                3. Your password is encrypted before storage and never shared with third parties.
               </p>
             </div>
             <button
@@ -258,7 +244,7 @@ export function RegisterPage() {
                 clearFieldError('terms');
                 setTermsOpen(false);
               }}
-              className="mt-5 w-full rounded-xl bg-amber-700 py-2.5 text-sm font-extrabold text-white hover:bg-amber-800"
+              className="mt-5 w-full rounded-lg bg-[#9E3B16] py-2.5 text-sm font-semibold text-white hover:bg-[#843011]"
             >
               Accept &amp; Close
             </button>
