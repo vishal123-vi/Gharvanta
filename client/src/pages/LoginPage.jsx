@@ -46,7 +46,7 @@ export function LoginPage() {
         password,
         rememberMe,
       });
-      navigate('/welcome', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setServerError(err.message);
     } finally {
@@ -82,7 +82,13 @@ export function LoginPage() {
       <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden bg-[#FAF8F2] sm:rounded-[34px] sm:border sm:border-[#DFDCD0] sm:shadow-xl">
         {/* Top Header + Language Pill */}
         <div className="relative px-5 pt-4 pb-2">
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between">
+            <Link
+              to="/"
+              className="text-xs font-bold text-[#166534] hover:underline"
+            >
+              ← Home
+            </Link>
             <button
               type="button"
               onClick={() => toggleLanguage()}

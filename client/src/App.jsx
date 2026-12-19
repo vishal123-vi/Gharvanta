@@ -1,21 +1,34 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { Footer } from './components/layout/Footer';
+import { Navbar } from './components/layout/Navbar';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { AboutPage } from './pages/AboutPage';
+import { CartPage } from './pages/CartPage';
+import { CheckoutPage } from './pages/CheckoutPage';
+import { ContactPage } from './pages/ContactPage';
+import { DeliveryPage } from './pages/DeliveryPage';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { MyOrdersPage } from './pages/MyOrdersPage';
+import { OrderSuccessPage } from './pages/OrderSuccessPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ProductsPage } from './pages/ProductsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { WelcomePage } from './pages/WelcomePage';
 
-function RootRedirect() {
-  const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F2] text-sm font-semibold text-[#5B5D54]">
-        Loading Gharwanta...
-      </div>
-    );
-  }
-  return <Navigate to={user ? '/welcome' : '/login'} replace />;
+function StorefrontLayout() {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#FAF8F2]">
+      <Navbar />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
 export default function App() {
@@ -23,20 +36,37 @@ export default function App() {
     <BrowserRouter>
       <LanguageProvider>
         <AuthProvider>
-          <Routes>
-            <Route path="/" element={<RootRedirect />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route
-              path="/welcome"
-              element={
-                <ProtectedRoute>
-                  <WelcomePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<RootRedirect />} />
-          </Routes>
+          <CartProvider>
+            <Routes>
+              {/* Storefront Routes with Navbar + Footer */}
+              <Route element={<StorefrontLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/products" element={<ProductsPage />} />
+                <Route path="/products/:slug" element={<ProductDetailPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/order-success/:orderNumber" element={<OrderSuccessPage />} />
+                <Route path="/orders" element={<MyOrdersPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/delivery" element={<DeliveryPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+              </Route>
+
+              {/* Dedicated Auth Screens */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route
+                path="/welcome"
+                element={
+                  <ProtectedRoute>
+                    <WelcomePage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </CartProvider>
         </AuthProvider>
       </LanguageProvider>
     </BrowserRouter>

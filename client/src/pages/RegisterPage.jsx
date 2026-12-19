@@ -88,7 +88,7 @@ export function RegisterPage() {
         acceptedTerms,
         role,
       });
-      navigate('/welcome', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setServerError(err.message);
     } finally {
@@ -232,11 +232,10 @@ export function RegisterPage() {
                       key={item.id}
                       type="button"
                       onClick={() => setRole(item.id)}
-                      className={`relative flex flex-col items-center justify-center rounded-xl border px-1.5 py-2.5 text-center transition ${
-                        active
+                      className={`relative flex flex-col items-center justify-center rounded-xl border px-1.5 py-2.5 text-center transition ${active
                           ? 'border-2 border-[#166534] bg-[#F1F8F3] shadow-xs'
                           : 'border-[#E5E3DB] bg-white hover:bg-[#F7F6F1]'
-                      }`}
+                        }`}
                     >
                       {active ? (
                         <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#166534] text-white shadow-xs">
@@ -244,16 +243,14 @@ export function RegisterPage() {
                         </span>
                       ) : null}
                       <Icon
-                        className={`h-5 w-5 ${
-                          active ? 'text-[#166534]' : 'text-[#4B4E46]'
-                        }`}
+                        className={`h-5 w-5 ${active ? 'text-[#166534]' : 'text-[#4B4E46]'
+                          }`}
                       />
                       <span
-                        className={`mt-1.5 whitespace-pre-line text-[10.5px] leading-tight ${
-                          active
+                        className={`mt-1.5 whitespace-pre-line text-[10.5px] leading-tight ${active
                             ? 'font-extrabold text-[#166534]'
                             : 'font-semibold text-[#4B4E46]'
-                        }`}
+                          }`}
                       >
                         {t.roles[item.id]}
                       </span>
