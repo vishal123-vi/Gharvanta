@@ -16,10 +16,18 @@ export function AuthProvider({ children }) {
   const [rememberMePref, setRememberMePref] = useState(
     () => localStorage.getItem(REMEMBER_KEY) !== 'false'
   );
+  const [authModal, setAuthModal] = useState({ open: false, mode: 'login' });
+
+  const openAuthModal = useCallback((mode = 'login') => {
+    setAuthModal({ open: true, mode });
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModal((prev) => ({ ...prev, open: false }));
+  }, []);
 
   const loadUser = useCallback(async () => {
-    const token =
-      localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 
     if (!token) {
       setUser(null);
@@ -27,7 +35,6 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    // Mirror session token into localStorage so axiosClient interceptor finds it cleanly
     if (!localStorage.getItem(TOKEN_KEY)) {
       localStorage.setItem(TOKEN_KEY, token);
     }
@@ -64,6 +71,7 @@ export function AuthProvider({ children }) {
     }
 
     setUser(data.user);
+    closeAuthModal();
     return data.user;
   };
 
@@ -91,6 +99,21 @@ export function AuthProvider({ children }) {
     setRememberMePref(true);
     setSavedIdentifier(phone);
     setUser(data.user);
+    closeAuthModal();
+    return data.user;
+  };
+
+  const loginWithGoogle = async ({ credential, role }) => {
+    const data = await authApi.googleLogin({ credential, role });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(REMEMBER_KEY, 'true');
+    if (data.user?.email) {
+      localStorage.setItem(SAVED_ID_KEY, data.user.email);
+      setSavedIdentifier(data.user.email);
+    }
+    setRememberMePref(true);
+    setUser(data.user);
+    closeAuthModal();
     return data.user;
   };
 
@@ -107,8 +130,12 @@ export function AuthProvider({ children }) {
         loading,
         savedIdentifier,
         rememberMePref,
+        authModal,
+        openAuthModal,
+        closeAuthModal,
         login,
         register,
+        loginWithGoogle,
         logout,
       }}
     >

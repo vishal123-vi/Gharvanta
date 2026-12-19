@@ -3,7 +3,9 @@ import {
   addAddress,
   deleteAddress,
   forgotPassword,
+  getGoogleAuthConfig,
   getMe,
+  googleLogin,
   login,
   register,
 } from '../controllers/authController.js';
@@ -13,6 +15,8 @@ const router = Router();
 
 router.post('/register', register);
 router.post('/login', login);
+router.get('/google/config', getGoogleAuthConfig);
+router.post('/google', googleLogin);
 router.post('/forgot-password', forgotPassword);
 router.get('/me', protect, getMe);
 router.post('/me/addresses', protect, addAddress);

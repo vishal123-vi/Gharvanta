@@ -36,8 +36,11 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, minlength: 2 },
     phone: {
       type: String,
-      required: true,
+      required: function isPhoneRequired() {
+        return this.authProvider !== 'google';
+      },
       unique: true,
+      sparse: true,
       trim: true,
       match: [/^[6-9]\d{9}$/, 'Valid 10-digit mobile number required'],
     },
@@ -49,7 +52,23 @@ const userSchema = new mongoose.Schema(
       sparse: true,
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Valid email address required'],
     },
-    passwordHash: { type: String, required: true, select: false },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
+    passwordHash: {
+      type: String,
+      required: function isPasswordRequired() {
+        return this.authProvider !== 'google';
+      },
+      select: false,
+    },
     acceptedTermsAt: { type: Date, default: null },
     role: {
       type: String,
@@ -66,6 +85,7 @@ const userSchema = new mongoose.Schema(
  * Compare plaintext password/PIN against stored bcrypt hash.
  */
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
+  if (!this.passwordHash) return false;
   return bcrypt.compare(candidatePassword, this.passwordHash);
 };
 

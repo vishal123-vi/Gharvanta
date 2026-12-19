@@ -27,7 +27,7 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, openAuthModal } = useAuth();
   const { summary } = useCart();
   const navigate = useNavigate();
 
@@ -134,18 +134,20 @@ export function Navbar() {
             </div>
           ) : (
             <div className="hidden sm:flex items-center gap-2">
-              <Link
-                to="/login"
+              <button
+                type="button"
+                onClick={() => openAuthModal('login')}
                 className="rounded-full border border-[#1C1F1A]/30 bg-white px-4 py-2 text-xs font-bold text-[#1C1F1A] transition hover:border-[#166534] hover:text-[#166534]"
               >
                 Login
-              </Link>
-              <Link
-                to="/register"
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuthModal('register')}
                 className="rounded-full bg-[#166534] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#14532D]"
               >
                 Register
-              </Link>
+              </button>
             </div>
           )}
 
@@ -226,20 +228,26 @@ export function Navbar() {
               </>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openAuthModal('login');
+                  }}
                   className="flex-1 rounded-full border border-[#1C1F1A]/30 py-2.5 text-center text-xs font-bold text-[#1C1F1A]"
                 >
                   Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openAuthModal('register');
+                  }}
                   className="flex-1 rounded-full bg-[#166534] py-2.5 text-center text-xs font-bold text-white"
                 >
                   Register
-                </Link>
+                </button>
               </>
             )}
           </div>

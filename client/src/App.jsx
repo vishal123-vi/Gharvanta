@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { AuthModal } from './components/auth/AuthModal';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
@@ -27,6 +28,7 @@ function StorefrontLayout() {
         <Outlet />
       </main>
       <Footer />
+      <AuthModal />
     </div>
   );
 }
@@ -38,7 +40,6 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
             <Routes>
-              {/* Storefront Routes with Navbar + Footer */}
               <Route element={<StorefrontLayout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/products" element={<ProductsPage />} />
@@ -50,19 +51,17 @@ export default function App() {
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/delivery" element={<DeliveryPage />} />
                 <Route path="/contact" element={<ContactPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route
+                  path="/welcome"
+                  element={
+                    <ProtectedRoute>
+                      <WelcomePage />
+                    </ProtectedRoute>
+                  }
+                />
               </Route>
-
-              {/* Dedicated Auth Screens */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route
-                path="/welcome"
-                element={
-                  <ProtectedRoute>
-                    <WelcomePage />
-                  </ProtectedRoute>
-                }
-              />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

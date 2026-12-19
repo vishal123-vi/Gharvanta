@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
@@ -15,8 +16,9 @@ function serializeUser(user) {
   return {
     id: user._id,
     name: user.name,
-    phone: user.phone,
+    phone: user.phone || '',
     email: user.email || '',
+    authProvider: user.authProvider || 'local',
     role: user.role,
     savedAddresses: user.savedAddresses,
     acceptedTermsAt: user.acceptedTermsAt || null,
@@ -131,6 +133,76 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     501,
     'Password reset OTP/Email service is not configured on this server yet.'
   );
+});
+
+export const getGoogleAuthConfig = asyncHandler(async (_req, res) => {
+  res.json({
+    success: true,
+    enabled: Boolean(env.googleClientId),
+    clientId: env.googleClientId || '',
+  });
+});
+
+export const googleLogin = asyncHandler(async (req, res) => {
+  if (!env.googleClientId) {
+    throw new ApiError(
+      501,
+      'Google Sign-In is not configured on the server yet. Add GOOGLE_CLIENT_ID in server/.env.'
+    );
+  }
+
+  const { credential, role } = req.body;
+  if (!credential) {
+    throw new ApiError(400, 'Google credential token is required');
+  }
+
+  const oauthClient = new OAuth2Client(env.googleClientId);
+  let payload;
+  try {
+    const ticket = await oauthClient.verifyIdToken({
+      idToken: credential,
+      audience: env.googleClientId,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new ApiError(401, 'Invalid or expired Google credential');
+  }
+
+  if (!payload?.sub || !payload?.email || !payload.email_verified) {
+    throw new ApiError(401, 'Google account email must be verified');
+  }
+
+  const normalizedEmail = String(payload.email).trim().toLowerCase();
+  let user = await User.findOne({
+    $or: [{ googleId: payload.sub }, { email: normalizedEmail }],
+  });
+
+  if (!user) {
+    const assignedRole = PUBLIC_ROLES.includes(role) ? role : 'customer';
+    user = await User.create({
+      name: payload.name || normalizedEmail.split('@')[0],
+      email: normalizedEmail,
+      googleId: payload.sub,
+      authProvider: 'google',
+      role: assignedRole,
+      acceptedTermsAt: new Date(),
+    });
+  } else {
+    if (!user.isActive) {
+      throw new ApiError(403, 'Your account has been disabled');
+    }
+    if (!user.googleId) {
+      user.googleId = payload.sub;
+      await user.save();
+    }
+  }
+
+  const token = signToken(user._id, true);
+  res.json({
+    success: true,
+    token,
+    user: serializeUser(user),
+  });
 });
 
 export const getMe = asyncHandler(async (req, res) => {

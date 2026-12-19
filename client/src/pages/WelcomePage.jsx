@@ -9,17 +9,17 @@ export function WelcomePage() {
 
   const handleLogout = () => {
     logout();
-    navigate('/login', { replace: true });
+    navigate('/', { replace: true });
   };
 
   return (
-    <div className="min-h-screen bg-[#ECE9DF] sm:py-6 sm:px-4 flex justify-center">
-      <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden bg-[#FAF8F2] sm:rounded-[34px] sm:border sm:border-[#DFDCD0] sm:shadow-xl">
-        <div className="px-6 pt-8 pb-4">
+    <div className="py-10 px-4 flex justify-center">
+      <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden rounded-[28px] border border-[#DFDCD0] bg-white shadow-md">
+        <div className="px-6 pt-7 pb-3">
           <GharwantaLogo compact />
         </div>
 
-        <div className="mx-5 mt-2 rounded-3xl border border-[#E5E3DB] bg-white p-6 shadow-sm">
+        <div className="px-6 pb-4">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#166534]">
             <CheckCircle2 className="h-3.5 w-3.5" />
             Account Verified
@@ -33,10 +33,12 @@ export function WelcomePage() {
           </p>
 
           <div className="mt-5 space-y-2.5 rounded-2xl bg-[#F6F5F0] p-4 text-sm text-[#1C1F1A]">
-            <div className="flex items-center gap-2.5">
-              <Phone className="h-4 w-4 text-[#166534]" />
-              <span className="font-semibold">+91 {user?.phone}</span>
-            </div>
+            {user?.phone ? (
+              <div className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 text-[#166534]" />
+                <span className="font-semibold">+91 {user.phone}</span>
+              </div>
+            ) : null}
             {user?.email ? (
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-[#166534]" />
