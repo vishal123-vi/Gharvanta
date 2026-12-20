@@ -3,6 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middlewares/errorMiddleware.js';
+import addressRoutes from './routes/addressRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
@@ -11,6 +12,8 @@ import orderRoutes from './routes/orderRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import riderRoutes from './routes/riderRoutes.js';
 import sellerRoutes from './routes/sellerRoutes.js';
+import supportRoutes from './routes/supportRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 export const app = express();
 
@@ -31,6 +34,9 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/user', userRoutes);
+app.use('/api/addresses', addressRoutes);
+app.use('/api/support', supportRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);

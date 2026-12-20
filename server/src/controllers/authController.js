@@ -2,6 +2,8 @@ import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
+import { Order } from '../models/Order.js';
+import { SupportTicket } from '../models/SupportTicket.js';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -10,6 +12,16 @@ function signToken(userId, rememberMe = true) {
   return jwt.sign({ id: userId }, env.jwtSecret, {
     expiresIn: rememberMe ? env.jwtExpiresIn : '1d',
   });
+}
+
+function recordSession(user, req) {
+  const ua = String(req.headers['user-agent'] || 'Web Browser').slice(0, 90);
+  const sessionId = `ses_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const next = [
+    { sessionId, device: ua, lastActiveAt: new Date() },
+    ...(user.activeSessions || []),
+  ].slice(0, 5);
+  user.activeSessions = next;
 }
 
 function serializeUser(user) {
@@ -23,10 +35,21 @@ function serializeUser(user) {
     shopName: user.shopName || '',
     shopCity: user.shopCity || '',
     avatar: user.avatar || '',
+    gender: user.gender || '',
+    dateOfBirth: user.dateOfBirth || '',
     vehicleType: user.vehicleType || '',
     isAvailableForDelivery: user.isAvailableForDelivery !== false,
     notificationsEnabled: user.notificationsEnabled !== false,
+    notificationPrefs: user.notificationPrefs || {
+      orderUpdates: true,
+      offers: true,
+      paymentAlerts: true,
+      channels: { push: true, sms: true, email: true, whatsapp: false },
+    },
+    preferredLanguage: user.preferredLanguage || 'en',
     preferredTheme: user.preferredTheme || 'light',
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
+    activeSessions: user.activeSessions || [],
     savedAddresses: user.savedAddresses,
     acceptedTermsAt: user.acceptedTermsAt || null,
   };
@@ -97,6 +120,8 @@ export const register = asyncHandler(async (req, res) => {
   }
 
   const user = await User.create(userPayload);
+  recordSession(user, req);
+  await user.save();
   const token = signToken(user._id, true);
 
   res.status(201).json({
@@ -127,6 +152,8 @@ export const login = asyncHandler(async (req, res) => {
     throw new ApiError(403, 'Your account has been disabled');
   }
 
+  recordSession(user, req);
+  await user.save();
   const token = signToken(user._id, Boolean(rememberMe));
   res.json({
     success: true,
@@ -240,16 +267,30 @@ export const updateProfile = asyncHandler(async (req, res) => {
     name,
     email,
     phone,
+    gender,
+    dateOfBirth,
     shopName,
     shopCity,
     vehicleType,
     isAvailableForDelivery,
     notificationsEnabled,
     preferredTheme,
+    preferredLanguage,
     avatar,
   } = req.body;
 
-  if (name && String(name).trim().length >= 2) user.name = String(name).trim();
+  if (name !== undefined) {
+    if (String(name).trim().length < 2) {
+      throw new ApiError(400, 'Full name kam se kam 2 characters ka hona chahiye');
+    }
+    user.name = String(name).trim();
+  }
+  if (gender !== undefined && ['', 'male', 'female', 'other'].includes(gender)) {
+    user.gender = gender;
+  }
+  if (dateOfBirth !== undefined) {
+    user.dateOfBirth = String(dateOfBirth).trim();
+  }
 
   if (email !== undefined) {
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -282,8 +323,11 @@ export const updateProfile = asyncHandler(async (req, res) => {
   if (typeof notificationsEnabled === 'boolean') {
     user.notificationsEnabled = notificationsEnabled;
   }
-  if (preferredTheme && ['light', 'dark'].includes(preferredTheme)) {
+  if (preferredTheme && ['light', 'dark', 'system'].includes(preferredTheme)) {
     user.preferredTheme = preferredTheme;
+  }
+  if (preferredLanguage && ['en', 'hi'].includes(preferredLanguage)) {
+    user.preferredLanguage = preferredLanguage;
   }
   if (avatar !== undefined) {
     const val = String(avatar).trim();
@@ -355,4 +399,143 @@ export const deleteAddress = asyncHandler(async (req, res) => {
     success: true,
     savedAddresses: user.savedAddresses,
   });
+});
+
+function validateAvatarString(val) {
+  const validFormat =
+    /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(val) || /^https?:\/\//i.test(val);
+  if (!validFormat) {
+    throw new ApiError(400, 'Sirf PNG, JPG ya WebP image upload karein');
+  }
+  if (val.length > 500000) {
+    throw new ApiError(400, 'Profile photo bahut badi hai (max ~350KB)');
+  }
+}
+
+export const uploadAvatar = asyncHandler(async (req, res) => {
+  const val = String(req.body?.avatar || '').trim();
+  if (!val) {
+    throw new ApiError(400, 'Avatar image required');
+  }
+  validateAvatarString(val);
+  const user = await User.findById(req.user._id);
+  user.avatar = val;
+  await user.save();
+  res.json({ success: true, user: serializeUser(user) });
+});
+
+export const deleteAvatar = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  user.avatar = '';
+  await user.save();
+  res.json({ success: true, user: serializeUser(user) });
+});
+
+export const updateSettings = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  const {
+    notificationsEnabled,
+    notificationPrefs,
+    preferredLanguage,
+    preferredTheme,
+    twoFactorEnabled,
+  } = req.body;
+
+  if (typeof notificationsEnabled === 'boolean') {
+    user.notificationsEnabled = notificationsEnabled;
+  }
+  if (notificationPrefs && typeof notificationPrefs === 'object') {
+    const cur = user.notificationPrefs || {};
+    user.notificationPrefs = {
+      orderUpdates:
+        typeof notificationPrefs.orderUpdates === 'boolean'
+          ? notificationPrefs.orderUpdates
+          : cur.orderUpdates !== false,
+      offers:
+        typeof notificationPrefs.offers === 'boolean'
+          ? notificationPrefs.offers
+          : cur.offers !== false,
+      paymentAlerts:
+        typeof notificationPrefs.paymentAlerts === 'boolean'
+          ? notificationPrefs.paymentAlerts
+          : cur.paymentAlerts !== false,
+      channels: {
+        push:
+          typeof notificationPrefs.channels?.push === 'boolean'
+            ? notificationPrefs.channels.push
+            : cur.channels?.push !== false,
+        sms:
+          typeof notificationPrefs.channels?.sms === 'boolean'
+            ? notificationPrefs.channels.sms
+            : cur.channels?.sms !== false,
+        email:
+          typeof notificationPrefs.channels?.email === 'boolean'
+            ? notificationPrefs.channels.email
+            : cur.channels?.email !== false,
+        whatsapp:
+          typeof notificationPrefs.channels?.whatsapp === 'boolean'
+            ? notificationPrefs.channels.whatsapp
+            : Boolean(cur.channels?.whatsapp),
+      },
+    };
+  }
+  if (preferredLanguage && ['en', 'hi'].includes(preferredLanguage)) {
+    user.preferredLanguage = preferredLanguage;
+  }
+  if (preferredTheme && ['light', 'dark', 'system'].includes(preferredTheme)) {
+    user.preferredTheme = preferredTheme;
+  }
+  if (typeof twoFactorEnabled === 'boolean') {
+    user.twoFactorEnabled = twoFactorEnabled;
+  }
+
+  await user.save();
+  res.json({ success: true, user: serializeUser(user) });
+});
+
+export const getSessions = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  res.json({ success: true, sessions: user.activeSessions || [] });
+});
+
+export const revokeSession = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  user.activeSessions = (user.activeSessions || []).filter(
+    (s) => s.sessionId !== req.params.sessionId
+  );
+  await user.save();
+  res.json({ success: true, sessions: user.activeSessions });
+});
+
+export const exportUserData = asyncHandler(async (req, res) => {
+  const [user, orders, tickets] = await Promise.all([
+    User.findById(req.user._id),
+    Order.find({ user: req.user._id }).sort({ createdAt: -1 }),
+    SupportTicket.find({ user: req.user._id }).sort({ createdAt: -1 }),
+  ]);
+
+  res.json({
+    success: true,
+    exportedAt: new Date().toISOString(),
+    profile: serializeUser(user),
+    orders,
+    supportTickets: tickets,
+  });
+});
+
+export const deleteAccount = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (!user) {
+    throw new ApiError(404, 'User nahi mila');
+  }
+
+  if (user.passwordHash) {
+    const { password } = req.body || {};
+    if (!password || !(await user.comparePassword(String(password)))) {
+      throw new ApiError(401, 'Account delete karne ke liye sahi password daalein');
+    }
+  }
+
+  await User.deleteOne({ _id: user._id });
+  res.json({ success: true, message: 'Aapka Gharwanta account delete ho gaya' });
 });

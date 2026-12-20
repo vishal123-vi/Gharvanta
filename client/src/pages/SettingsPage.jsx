@@ -14,19 +14,17 @@ import {
   Store,
   User,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserAvatar } from '../components/common/UserAvatar';
-import {
-  AboutPanel,
-  AddressesPanel,
-  AppearancePanel,
-  NotificationsPanel,
-  OrdersPanel,
-  ProfilePanel,
-  SecurityPanel,
-  SupportPanel,
-} from '../components/settings/SettingsPanels';
+import { AboutPanel } from '../components/settings/AboutPanel';
+import { AddressesPanel } from '../components/settings/AddressesPanel';
+import { AppearancePanel } from '../components/settings/AppearancePanel';
+import { NotificationsPanel } from '../components/settings/NotificationsPanel';
+import { OrdersPanel } from '../components/settings/OrdersPanel';
+import { ProfilePanel } from '../components/settings/ProfilePanel';
+import { SecurityPanel } from '../components/settings/SecurityPanel';
+import { SupportPanel } from '../components/settings/SupportPanel';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
@@ -51,19 +49,48 @@ export function SettingsPage() {
   const [activeId, setActiveId] = useState('profile');
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const [isDirty, setIsDirty] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
   const onNotify = (type, text) => {
     setFeedback({ type, text });
     setTimeout(() => setFeedback({ type: '', text: '' }), 3500);
   };
 
+  const confirmLeaveDirty = () => {
+    if (!isDirty) return true;
+    const ok = window.confirm(
+      'Aapke unsaved changes hain. Bina save kiye dusre section me jaana chahte hain?'
+    );
+    if (ok) setIsDirty(false);
+    return ok;
+  };
+
   const handleSelectItem = (id) => {
+    if (id !== activeId && !confirmLeaveDirty()) return;
     setActiveId(id);
     setMobileShowDetail(true);
     setFeedback({ type: '', text: '' });
   };
 
-  const handleLogout = () => {
+  const handleMobileBack = () => {
+    if (!confirmLeaveDirty()) return;
+    setMobileShowDetail(false);
+  };
+
+  const handleLogoutConfirmed = () => {
+    setShowLogoutModal(false);
+    setIsDirty(false);
     logout();
     navigate('/', { replace: true });
   };
@@ -88,7 +115,7 @@ export function SettingsPage() {
   const renderRightPanel = () => {
     switch (activeId) {
       case 'orders':
-        return <OrdersPanel />;
+        return <OrdersPanel onNotify={onNotify} />;
       case 'addresses':
         return <AddressesPanel user={user} refreshUser={refreshUser} onNotify={onNotify} />;
       case 'notifications':
@@ -105,14 +132,28 @@ export function SettingsPage() {
           />
         );
       case 'security':
-        return <SecurityPanel user={user} onNotify={onNotify} />;
+        return (
+          <SecurityPanel
+            user={user}
+            refreshUser={refreshUser}
+            onNotify={onNotify}
+            onAccountDeleted={handleLogoutConfirmed}
+          />
+        );
       case 'support':
         return <SupportPanel onNotify={onNotify} />;
       case 'about':
         return <AboutPanel />;
       case 'profile':
       default:
-        return <ProfilePanel user={user} refreshUser={refreshUser} onNotify={onNotify} />;
+        return (
+          <ProfilePanel
+            user={user}
+            refreshUser={refreshUser}
+            onNotify={onNotify}
+            onDirtyChange={setIsDirty}
+          />
+        );
     }
   };
 
@@ -230,7 +271,7 @@ export function SettingsPage() {
           {/* Logout Button */}
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setShowLogoutModal(true)}
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#F5C2C2] bg-[#FDECEC] px-4 py-3 text-sm font-extrabold text-[#B91C1C] transition hover:bg-[#FADADA]"
           >
             <LogOut className="h-4 w-4" /> Logout
@@ -247,11 +288,17 @@ export function SettingsPage() {
             {/* Mobile Back-to-Menu bar */}
             <button
               type="button"
-              onClick={() => setMobileShowDetail(false)}
+              onClick={handleMobileBack}
               className="mb-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#166534] lg:hidden"
             >
               <ArrowLeft className="h-4 w-4" /> Back to Settings Menu
             </button>
+
+            {isDirty && activeId === 'profile' ? (
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] font-bold text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                Unsaved changes — neeche Save button dabana na bhulein.
+              </div>
+            ) : null}
 
             {feedback.text ? (
               <div
@@ -270,6 +317,43 @@ export function SettingsPage() {
           </div>
         </section>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      {showLogoutModal ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm space-y-4 rounded-3xl border border-[#EAE4D6] bg-white p-6 shadow-xl dark:border-[#2A352B] dark:bg-[#1E271F]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FDECEC] text-[#B91C1C]">
+                <LogOut className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="font-brand text-lg font-black text-[#1C1F1A] dark:text-white">
+                  Logout karein?
+                </h3>
+                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                  Kya aap apne Gharwanta account se sign out karna chahte hain?
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowLogoutModal(false)}
+                className="rounded-xl border border-[#DFDAD0] px-4 py-2 text-xs font-bold text-[#374151] dark:border-[#2C372D] dark:text-[#E5E7EB]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleLogoutConfirmed}
+                className="rounded-xl bg-[#B91C1C] px-4 py-2 text-xs font-bold text-white hover:bg-red-800"
+              >
+                Yes, Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

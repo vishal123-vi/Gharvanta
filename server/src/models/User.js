@@ -5,9 +5,10 @@ const addressSchema = new mongoose.Schema(
   {
     label: {
       type: String,
-      enum: ['Home', 'Shop', 'Other'],
+      enum: ['Home', 'Work', 'Shop', 'Other'],
       default: 'Home',
     },
+    isDefault: { type: Boolean, default: false },
     fullName: { type: String, required: true, trim: true },
     phone: {
       type: String,
@@ -78,14 +79,44 @@ const userSchema = new mongoose.Schema(
     shopName: { type: String, trim: true, default: '' },
     shopCity: { type: String, trim: true, default: '' },
     avatar: { type: String, default: '' },
+    gender: {
+      type: String,
+      enum: ['', 'male', 'female', 'other'],
+      default: '',
+    },
+    dateOfBirth: { type: String, trim: true, default: '' },
     vehicleType: { type: String, trim: true, default: '' },
     isAvailableForDelivery: { type: Boolean, default: true },
     notificationsEnabled: { type: Boolean, default: true },
+    notificationPrefs: {
+      orderUpdates: { type: Boolean, default: true },
+      offers: { type: Boolean, default: true },
+      paymentAlerts: { type: Boolean, default: true },
+      channels: {
+        push: { type: Boolean, default: true },
+        sms: { type: Boolean, default: true },
+        email: { type: Boolean, default: true },
+        whatsapp: { type: Boolean, default: false },
+      },
+    },
+    preferredLanguage: {
+      type: String,
+      enum: ['en', 'hi'],
+      default: 'en',
+    },
     preferredTheme: {
       type: String,
-      enum: ['light', 'dark'],
+      enum: ['light', 'dark', 'system'],
       default: 'light',
     },
+    twoFactorEnabled: { type: Boolean, default: false },
+    activeSessions: [
+      {
+        sessionId: { type: String, required: true },
+        device: { type: String, default: 'Web Browser' },
+        lastActiveAt: { type: Date, default: Date.now },
+      },
+    ],
     savedAddresses: { type: [addressSchema], default: [] },
     isActive: { type: Boolean, default: true },
   },

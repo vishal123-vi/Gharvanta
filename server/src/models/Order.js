@@ -111,6 +111,20 @@ const orderSchema = new mongoose.Schema(
     assignedRiderName: { type: String, trim: true, default: '' },
     assignedRiderPhone: { type: String, trim: true, default: '' },
     deliveryProofNote: { type: String, trim: true, default: '' },
+    returnRequest: {
+      status: {
+        type: String,
+        enum: ['NONE', 'REQUESTED', 'APPROVED', 'COMPLETED'],
+        default: 'NONE',
+      },
+      reason: { type: String, trim: true, default: '' },
+      requestedAt: { type: Date, default: null },
+    },
+    rating: {
+      stars: { type: Number, min: 1, max: 5, default: null },
+      review: { type: String, trim: true, default: '' },
+      reviewedAt: { type: Date, default: null },
+    },
   },
   { timestamps: true }
 );

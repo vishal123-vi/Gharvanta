@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { Cart } from '../models/Cart.js';
 import { Order } from '../models/Order.js';
@@ -137,8 +138,35 @@ export const createOrder = asyncHandler(async (req, res) => {
 });
 
 export const getMyOrders = asyncHandler(async (req, res) => {
-  const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
+  const filter = { user: req.user._id };
+  const { status } = req.query;
+  if (status === 'ACTIVE') {
+    filter.orderStatus = { $in: ['PLACED', 'CONFIRMED', 'PACKED', 'OUT_FOR_DELIVERY'] };
+  } else if (status && status !== 'ALL') {
+    filter.orderStatus = status;
+  }
+  const orders = await Order.find(filter).sort({ createdAt: -1 });
   res.json({ success: true, orders });
+});
+
+export const getOrderById = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const query = mongoose.Types.ObjectId.isValid(id)
+    ? { _id: id }
+    : { orderNumber: String(id).trim().toUpperCase() };
+
+  const order = await Order.findOne(query);
+  if (!order) {
+    throw new ApiError(404, 'Order nahi mila');
+  }
+
+  const isOwner = order.user && String(order.user) === String(req.user._id);
+  const isAdmin = req.user.role === 'admin';
+  if (!isOwner && !isAdmin) {
+    throw new ApiError(403, 'Aapko is order ko dekhne ki permission nahi hai');
+  }
+
+  res.json({ success: true, order });
 });
 
 export const trackOrder = asyncHandler(async (req, res) => {
@@ -197,4 +225,63 @@ export const initiateUpiPayment = asyncHandler(async (_req, _res) => {
 
 export const verifyUpiPayment = asyncHandler(async (_req, _res) => {
   throw new ApiError(501, 'UPI verification Phase 2 me enable hogi.');
+});
+
+export const requestOrderReturn = asyncHandler(async (req, res) => {
+  const { reason } = req.body;
+  if (!reason || !String(reason).trim()) {
+    throw new ApiError(400, 'Return / Refund ka reason likhna zaroori hai');
+  }
+
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    throw new ApiError(404, 'Order nahi mila');
+  }
+  if (!order.user || String(order.user) !== String(req.user._id)) {
+    throw new ApiError(403, 'Aap sirf apne order par return request daal sakte hain');
+  }
+  if (order.orderStatus !== 'DELIVERED') {
+    throw new ApiError(400, 'Return request sirf Delivered orders par lagayi ja sakti hai');
+  }
+
+  order.returnRequest = {
+    status: 'REQUESTED',
+    reason: String(reason).trim(),
+    requestedAt: new Date(),
+  };
+  order.statusHistory.push({
+    status: 'RETURN_REQUESTED',
+    note: String(reason).trim(),
+  });
+  await order.save();
+
+  res.json({ success: true, message: 'Return / Refund request submit ho gayi', order });
+});
+
+export const reviewOrder = asyncHandler(async (req, res) => {
+  const stars = Number(req.body?.stars);
+  const review = String(req.body?.review || '').trim();
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    throw new ApiError(400, 'Rating 1 se 5 stars ke beech chunein');
+  }
+
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    throw new ApiError(404, 'Order nahi mila');
+  }
+  if (!order.user || String(order.user) !== String(req.user._id)) {
+    throw new ApiError(403, 'Aap sirf apne order ko rate kar sakte hain');
+  }
+  if (order.orderStatus !== 'DELIVERED') {
+    throw new ApiError(400, 'Delivery complete hone ke baad review de sakte hain');
+  }
+
+  order.rating = {
+    stars,
+    review,
+    reviewedAt: new Date(),
+  };
+  await order.save();
+
+  res.json({ success: true, message: 'Dhanyawad! Aapka review save ho gaya', order });
 });
