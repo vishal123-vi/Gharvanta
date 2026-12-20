@@ -2,10 +2,12 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import { AuthModal } from './components/auth/AuthModal';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { Footer } from './components/layout/Footer';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { Navbar } from './components/layout/Navbar';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AboutPage } from './pages/AboutPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -25,12 +27,13 @@ import { WelcomePage } from './pages/WelcomePage';
 
 function StorefrontLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F2]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F2] pb-16 md:pb-0 dark:bg-[#121713]">
       <Navbar />
       <main className="flex-1">
         <Outlet />
       </main>
       <Footer />
+      <MobileBottomNav />
       <AuthModal />
     </div>
   );
@@ -39,10 +42,11 @@ function StorefrontLayout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <LanguageProvider>
-        <AuthProvider>
-          <CartProvider>
-            <Routes>
+      <ThemeProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Routes>
               <Route element={<StorefrontLayout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/products" element={<ProductsPage />} />
@@ -92,9 +96,10 @@ export default function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </CartProvider>
-        </AuthProvider>
-      </LanguageProvider>
+            </CartProvider>
+          </AuthProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

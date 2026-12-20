@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -10,6 +12,11 @@
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     background-color: #f4f2ea;
     color: #1c1f1a;
+  }
+
+  html.dark body {
+    background-color: #121713;
+    color: #f2f5f1;
   }
 }
 

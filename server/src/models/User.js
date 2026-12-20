@@ -79,6 +79,12 @@ const userSchema = new mongoose.Schema(
     shopCity: { type: String, trim: true, default: '' },
     vehicleType: { type: String, trim: true, default: '' },
     isAvailableForDelivery: { type: Boolean, default: true },
+    notificationsEnabled: { type: Boolean, default: true },
+    preferredTheme: {
+      type: String,
+      enum: ['light', 'dark'],
+      default: 'light',
+    },
     savedAddresses: { type: [addressSchema], default: [] },
     isActive: { type: Boolean, default: true },
   },

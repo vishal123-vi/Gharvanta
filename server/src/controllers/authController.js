@@ -24,6 +24,8 @@ function serializeUser(user) {
     shopCity: user.shopCity || '',
     vehicleType: user.vehicleType || '',
     isAvailableForDelivery: user.isAvailableForDelivery !== false,
+    notificationsEnabled: user.notificationsEnabled !== false,
+    preferredTheme: user.preferredTheme || 'light',
     savedAddresses: user.savedAddresses,
     acceptedTermsAt: user.acceptedTermsAt || null,
   };
@@ -232,8 +234,17 @@ export const getMe = asyncHandler(async (req, res) => {
 
 export const updateProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
-  const { name, email, phone, shopName, shopCity, vehicleType, isAvailableForDelivery } =
-    req.body;
+  const {
+    name,
+    email,
+    phone,
+    shopName,
+    shopCity,
+    vehicleType,
+    isAvailableForDelivery,
+    notificationsEnabled,
+    preferredTheme,
+  } = req.body;
 
   if (name && String(name).trim().length >= 2) user.name = String(name).trim();
 
@@ -264,6 +275,12 @@ export const updateProfile = asyncHandler(async (req, res) => {
   if (vehicleType !== undefined) user.vehicleType = String(vehicleType).trim();
   if (typeof isAvailableForDelivery === 'boolean') {
     user.isAvailableForDelivery = isAvailableForDelivery;
+  }
+  if (typeof notificationsEnabled === 'boolean') {
+    user.notificationsEnabled = notificationsEnabled;
+  }
+  if (preferredTheme && ['light', 'dark'].includes(preferredTheme)) {
+    user.preferredTheme = preferredTheme;
   }
 
   await user.save();
