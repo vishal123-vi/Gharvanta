@@ -2,6 +2,7 @@ import { ChevronDown, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { BotanicalCornerLeaves, GharwantaLogo } from '../components/auth/GharwantaBrand';
 import { RegisterForm } from '../components/auth/RegisterForm';
+import { getRoleHomePath } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export function RegisterPage() {
@@ -29,7 +30,7 @@ export function RegisterPage() {
 
         <div className="rounded-t-[24px] bg-white px-6 pt-5 pb-2">
           <RegisterForm
-            onSuccess={() => navigate('/', { replace: true })}
+            onSuccess={(u) => navigate(getRoleHomePath(u?.role), { replace: true })}
             onSwitchToLogin={() => navigate('/login')}
           />
           <BotanicalCornerLeaves />

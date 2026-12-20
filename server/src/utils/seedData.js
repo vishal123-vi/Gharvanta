@@ -179,19 +179,9 @@ export async function seedSampleData() {
     },
   ];
 
-  console.log('Seeding products...');
-  for (const prod of products) {
-    await Product.findOneAndUpdate({ slug: prod.slug }, prod, {
-      upsert: true,
-      new: true,
-      setDefaultsOnInsert: true,
-    });
-  }
-
-  console.log('Seeding default admin account...');
+  console.log('Seeding default accounts (admin, seller, rider)...');
   const adminPhone = '9999999999';
-  const existingAdmin = await User.findOne({ phone: adminPhone });
-  if (!existingAdmin) {
+  if (!(await User.findOne({ phone: adminPhone }))) {
     await User.create({
       name: 'Gharvanta Admin',
       phone: adminPhone,
@@ -199,8 +189,47 @@ export async function seedSampleData() {
       role: 'admin',
     });
     console.log('Admin created -> Phone: 9999999999 | Password: admin123');
-  } else {
-    console.log('Admin already exists -> Phone: 9999999999');
+  }
+
+  let sellerUser = await User.findOne({ phone: '8888888888' });
+  if (!sellerUser) {
+    sellerUser = await User.create({
+      name: 'Annapurna Devi',
+      phone: '8888888888',
+      email: 'seller@gharwanta.in',
+      passwordHash: await bcrypt.hash('seller123', 10),
+      role: 'seller',
+      shopName: 'Maa Annapurna Rasoi',
+      shopCity: 'Varanasi',
+      acceptedTermsAt: new Date(),
+    });
+    console.log('Demo Seller created -> Phone: 8888888888 | Password: seller123');
+  }
+
+  if (!(await User.findOne({ phone: '7777777777' }))) {
+    await User.create({
+      name: 'Raju Rider',
+      phone: '7777777777',
+      email: 'rider@gharwanta.in',
+      passwordHash: await bcrypt.hash('rider123', 10),
+      role: 'delivery',
+      vehicleType: 'Bike',
+      acceptedTermsAt: new Date(),
+    });
+    console.log('Demo Rider created -> Phone: 7777777777 | Password: rider123');
+  }
+
+  console.log('Seeding products...');
+  for (const prod of products) {
+    await Product.findOneAndUpdate(
+      { slug: prod.slug },
+      { ...prod, seller: sellerUser._id, sellerName: sellerUser.shopName },
+      {
+        upsert: true,
+        new: true,
+        setDefaultsOnInsert: true,
+      }
+    );
   }
 
   console.log('Seeding complete!');

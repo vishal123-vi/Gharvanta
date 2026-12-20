@@ -7,6 +7,11 @@ const orderItemSchema = new mongoose.Schema(
       ref: 'Product',
       required: true,
     },
+    seller: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     variantId: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,
@@ -97,6 +102,15 @@ const orderSchema = new mongoose.Schema(
       },
     ],
     customerNote: { type: String, trim: true, default: '' },
+    assignedRider: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
+    assignedRiderName: { type: String, trim: true, default: '' },
+    assignedRiderPhone: { type: String, trim: true, default: '' },
+    deliveryProofNote: { type: String, trim: true, default: '' },
   },
   { timestamps: true }
 );

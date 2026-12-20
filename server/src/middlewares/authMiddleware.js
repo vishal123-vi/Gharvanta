@@ -52,11 +52,22 @@ export const optionalAuth = asyncHandler(async (req, _res, next) => {
 });
 
 /**
+ * Restrict access to specific user roles.
+ */
+export function requireRoles(...roles) {
+  return (req, _res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(
+        new ApiError(403, `Access denied. Required role: ${roles.join(' or ')}`)
+      );
+    }
+    return next();
+  };
+}
+
+/**
  * Restrict access to admin users only.
  */
 export function requireAdmin(req, _res, next) {
-  if (!req.user || req.user.role !== 'admin') {
-    return next(new ApiError(403, 'Sirf Admin ko is page/API ki permission hai'));
-  }
-  return next();
+  return requireRoles('admin')(req, _res, next);
 }

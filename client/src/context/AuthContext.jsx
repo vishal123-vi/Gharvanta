@@ -7,6 +7,12 @@ const REMEMBER_KEY = 'gharvanta_remember_me';
 
 const AuthContext = createContext(null);
 
+export function getRoleHomePath(role) {
+  if (role === 'seller' || role === 'restaurant') return '/seller';
+  if (role === 'delivery') return '/rider';
+  return '/';
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -83,6 +89,8 @@ export function AuthProvider({ children }) {
     confirmPassword,
     acceptedTerms,
     role,
+    shopName,
+    vehicleType,
   }) => {
     const data = await authApi.register({
       name,
@@ -92,6 +100,8 @@ export function AuthProvider({ children }) {
       confirmPassword,
       acceptedTerms,
       role,
+      shopName,
+      vehicleType,
     });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(REMEMBER_KEY, 'true');
@@ -133,6 +143,7 @@ export function AuthProvider({ children }) {
         authModal,
         openAuthModal,
         closeAuthModal,
+        refreshUser: loadUser,
         login,
         register,
         loginWithGoogle,

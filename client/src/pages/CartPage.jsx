@@ -121,7 +121,6 @@ export function CartPage() {
               <span>{formatINR(summary.grandTotal)}</span>
             </div>
           </div>
-
           <Link
             to="/checkout"
             className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#166534] px-4 text-sm font-extrabold text-white shadow hover:bg-[#14532D]"

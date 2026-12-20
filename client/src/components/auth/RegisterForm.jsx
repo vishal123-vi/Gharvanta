@@ -40,6 +40,8 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState('customer');
+  const [shopName, setShopName] = useState('');
+  const [vehicleType, setVehicleType] = useState('Bike');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [errors, setErrors] = useState({});
@@ -83,6 +85,8 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }) {
         confirmPassword,
         acceptedTerms,
         role,
+        shopName: role === 'seller' || role === 'restaurant' ? shopName.trim() : '',
+        vehicleType: role === 'delivery' ? vehicleType.trim() : '',
       });
       onSuccess?.(user);
     } catch (err) {
@@ -223,6 +227,34 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }) {
               );
             })}
           </div>
+
+          {role === 'seller' || role === 'restaurant' ? (
+            <div className="mt-2.5">
+              <FormField
+                id="reg-shop-name"
+                label={role === 'restaurant' ? 'Kitchen / Restaurant Name' : 'Shop / Rasoi Name'}
+                stacked
+                icon={Store}
+                value={shopName}
+                onChange={(e) => setShopName(e.target.value)}
+                placeholder="e.g. Maa Annapurna Rasoi"
+              />
+            </div>
+          ) : null}
+
+          {role === 'delivery' ? (
+            <div className="mt-2.5">
+              <FormField
+                id="reg-vehicle"
+                label="Delivery Vehicle"
+                stacked
+                icon={Bike}
+                value={vehicleType}
+                onChange={(e) => setVehicleType(e.target.value)}
+                placeholder="e.g. Bike / Scooter / Cycle"
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="pt-0.5">

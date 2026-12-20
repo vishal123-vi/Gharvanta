@@ -8,6 +8,7 @@ import {
   googleLogin,
   login,
   register,
+  updateProfile,
 } from '../controllers/authController.js';
 import { protect } from '../middlewares/authMiddleware.js';
 
@@ -19,6 +20,7 @@ router.get('/google/config', getGoogleAuthConfig);
 router.post('/google', googleLogin);
 router.post('/forgot-password', forgotPassword);
 router.get('/me', protect, getMe);
+router.put('/me', protect, updateProfile);
 router.post('/me/addresses', protect, addAddress);
 router.delete('/me/addresses/:addressId', protect, deleteAddress);
 

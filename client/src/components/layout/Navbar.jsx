@@ -1,4 +1,5 @@
 import {
+  Bike,
   Home,
   Info,
   LogOut,
@@ -109,6 +110,24 @@ export function Navbar() {
 
           {user ? (
             <div className="hidden sm:flex items-center gap-2">
+              {user.role === 'seller' || user.role === 'restaurant' ? (
+                <Link
+                  to="/seller"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#166534] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#14532D]"
+                >
+                  <Store className="h-3.5 w-3.5" />
+                  Seller Hub
+                </Link>
+              ) : null}
+              {user.role === 'delivery' ? (
+                <Link
+                  to="/rider"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#166534] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#14532D]"
+                >
+                  <Bike className="h-3.5 w-3.5" />
+                  Rider Hub
+                </Link>
+              ) : null}
               <Link
                 to="/orders"
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] px-3.5 py-2 text-xs font-bold text-[#374151] hover:bg-[#F9FAFB]"
@@ -208,6 +227,24 @@ export function Navbar() {
           <div className="flex gap-2 pt-1 sm:hidden">
             {user ? (
               <>
+                {user.role === 'seller' || user.role === 'restaurant' ? (
+                  <Link
+                    to="/seller"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-full bg-[#166534] px-4 py-2.5 text-center text-xs font-extrabold text-white"
+                  >
+                    Seller Hub
+                  </Link>
+                ) : null}
+                {user.role === 'delivery' ? (
+                  <Link
+                    to="/rider"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-full bg-[#166534] px-4 py-2.5 text-center text-xs font-extrabold text-white"
+                  >
+                    Rider Hub
+                  </Link>
+                ) : null}
                 <Link
                   to="/welcome"
                   onClick={() => setMobileMenuOpen(false)}

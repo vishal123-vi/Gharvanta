@@ -20,6 +20,10 @@ function serializeUser(user) {
     email: user.email || '',
     authProvider: user.authProvider || 'local',
     role: user.role,
+    shopName: user.shopName || '',
+    shopCity: user.shopCity || '',
+    vehicleType: user.vehicleType || '',
+    isAvailableForDelivery: user.isAvailableForDelivery !== false,
     savedAddresses: user.savedAddresses,
     acceptedTermsAt: user.acceptedTermsAt || null,
   };
@@ -28,7 +32,18 @@ function serializeUser(user) {
 const PUBLIC_ROLES = ['customer', 'seller', 'delivery', 'restaurant'];
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, password, confirmPassword, acceptedTerms, role } = req.body;
+  const {
+    name,
+    email,
+    phone,
+    password,
+    confirmPassword,
+    acceptedTerms,
+    role,
+    shopName,
+    shopCity,
+    vehicleType,
+  } = req.body;
   if (!name || !phone || !password) {
     throw new ApiError(400, 'Full Name, mobile number, and password are required');
   }
@@ -69,6 +84,9 @@ export const register = asyncHandler(async (req, res) => {
     phone: normalizedPhone,
     passwordHash,
     role: assignedRole,
+    shopName: shopName ? String(shopName).trim() : '',
+    shopCity: shopCity ? String(shopCity).trim() : '',
+    vehicleType: vehicleType ? String(vehicleType).trim() : '',
     acceptedTermsAt: acceptedTerms ? new Date() : null,
   };
   if (normalizedEmail) {
@@ -210,6 +228,22 @@ export const getMe = asyncHandler(async (req, res) => {
     success: true,
     user: serializeUser(req.user),
   });
+});
+
+export const updateProfile = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  const { name, shopName, shopCity, vehicleType, isAvailableForDelivery } = req.body;
+
+  if (name && String(name).trim().length >= 2) user.name = String(name).trim();
+  if (shopName !== undefined) user.shopName = String(shopName).trim();
+  if (shopCity !== undefined) user.shopCity = String(shopCity).trim();
+  if (vehicleType !== undefined) user.vehicleType = String(vehicleType).trim();
+  if (typeof isAvailableForDelivery === 'boolean') {
+    user.isAvailableForDelivery = isAvailableForDelivery;
+  }
+
+  await user.save();
+  res.json({ success: true, user: serializeUser(user) });
 });
 
 export const addAddress = asyncHandler(async (req, res) => {

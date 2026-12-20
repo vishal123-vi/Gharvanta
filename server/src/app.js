@@ -9,6 +9,8 @@ import cartRoutes from './routes/cartRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import productRoutes from './routes/productRoutes.js';
+import riderRoutes from './routes/riderRoutes.js';
+import sellerRoutes from './routes/sellerRoutes.js';
 
 export const app = express();
 
@@ -34,6 +36,8 @@ app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/seller', sellerRoutes);
+app.use('/api/rider', riderRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

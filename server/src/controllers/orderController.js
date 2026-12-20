@@ -81,6 +81,7 @@ export const createOrder = asyncHandler(async (req, res) => {
 
       const lineItem = {
         product: product._id,
+        seller: product.seller || null,
         variantId: variant._id,
         name: product.name,
         variantLabel: variant.label,

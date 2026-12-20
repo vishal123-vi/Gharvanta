@@ -18,6 +18,8 @@ import { OrderSuccessPage } from './pages/OrderSuccessPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { RiderDashboardPage } from './pages/RiderDashboardPage';
+import { SellerDashboardPage } from './pages/SellerDashboardPage';
 import { WelcomePage } from './pages/WelcomePage';
 
 function StorefrontLayout() {
@@ -58,6 +60,22 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <WelcomePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/seller"
+                  element={
+                    <ProtectedRoute allowedRoles={['seller', 'restaurant', 'admin']}>
+                      <SellerDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/rider"
+                  element={
+                    <ProtectedRoute allowedRoles={['delivery', 'admin']}>
+                      <RiderDashboardPage />
                     </ProtectedRoute>
                   }
                 />

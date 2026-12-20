@@ -22,6 +22,13 @@ const productSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    seller: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
+    sellerName: { type: String, trim: true, default: 'Gharwanta Rasoi' },
     description: { type: String, required: true, trim: true },
     ingredients: { type: [String], default: [] },
     shelfLife: { type: String, trim: true, default: '6 Months' },

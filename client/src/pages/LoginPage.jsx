@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import bannerImg from '../assets/gharwanta-banner.jpg';
 import { BotanicalCornerLeaves, GharwantaLogo } from '../components/auth/GharwantaBrand';
 import { LoginForm } from '../components/auth/LoginForm';
+import { getRoleHomePath } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export function LoginPage() {
@@ -38,7 +39,7 @@ export function LoginPage() {
 
         <div className="-mt-4 rounded-t-[24px] bg-white px-6 pt-6 pb-2 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
           <LoginForm
-            onSuccess={() => navigate('/', { replace: true })}
+            onSuccess={(u) => navigate(getRoleHomePath(u?.role), { replace: true })}
             onSwitchToRegister={() => navigate('/register')}
           />
           <BotanicalCornerLeaves />

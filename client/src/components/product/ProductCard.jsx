@@ -56,6 +56,9 @@ export function ProductCard({ product }) {
             {product.name}
           </h3>
         </Link>
+        <p className="mt-0.5 truncate text-[11px] font-medium text-[#78716C]">
+          By {product.sellerName || 'Gharwanta Rasoi'}
+        </p>
 
         <div className="mt-2 flex flex-wrap justify-center gap-1">
           {variants.map((variant, idx) => (

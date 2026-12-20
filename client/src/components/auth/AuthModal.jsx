@@ -1,7 +1,8 @@
 import { ChevronDown, Globe, X } from 'lucide-react';
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import bannerImg from '../../assets/gharwanta-banner.jpg';
-import { useAuth } from '../../context/AuthContext';
+import { getRoleHomePath, useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { BotanicalCornerLeaves, GharwantaLogo } from './GharwantaBrand';
 import { LoginForm } from './LoginForm';
@@ -11,8 +12,17 @@ import { RegisterForm } from './RegisterForm';
  * In-page modal for Login and Register so users never lose their place on the storefront.
  */
 export function AuthModal() {
+  const navigate = useNavigate();
   const { authModal, openAuthModal, closeAuthModal } = useAuth();
   const { lang, toggleLanguage } = useLanguage();
+
+  const handleAuthSuccess = (loggedInUser) => {
+    closeAuthModal();
+    const target = getRoleHomePath(loggedInUser?.role);
+    if (target !== '/') {
+      navigate(target);
+    }
+  };
 
   useEffect(() => {
     if (!authModal.open) return;
@@ -83,12 +93,12 @@ export function AuthModal() {
         >
           {isLogin ? (
             <LoginForm
-              onSuccess={closeAuthModal}
+              onSuccess={handleAuthSuccess}
               onSwitchToRegister={() => openAuthModal('register')}
             />
           ) : (
             <RegisterForm
-              onSuccess={closeAuthModal}
+              onSuccess={handleAuthSuccess}
               onSwitchToLogin={() => openAuthModal('login')}
             />
           )}
