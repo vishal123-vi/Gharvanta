@@ -77,6 +77,7 @@ const userSchema = new mongoose.Schema(
     },
     shopName: { type: String, trim: true, default: '' },
     shopCity: { type: String, trim: true, default: '' },
+    avatar: { type: String, default: '' },
     vehicleType: { type: String, trim: true, default: '' },
     isAvailableForDelivery: { type: Boolean, default: true },
     notificationsEnabled: { type: Boolean, default: true },

@@ -1,6 +1,7 @@
 import { CheckCircle2, LogOut, Mail, Phone, Settings, Shield } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BotanicalCornerLeaves, GharwantaLogo } from '../components/auth/GharwantaBrand';
+import { UserAvatar } from '../components/common/UserAvatar';
 import { useAuth } from '../context/AuthContext';
 
 export function WelcomePage() {
@@ -20,15 +21,19 @@ export function WelcomePage() {
         </div>
 
         <div className="px-6 pb-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#166534]">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Account Verified
+          <div className="flex items-center gap-3.5">
+            <UserAvatar user={user} size="lg" />
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#166534]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Account Verified
+              </div>
+              <h1 className="font-brand mt-2 text-2xl font-black text-[#1C1F1A]">
+                Namaste, {user?.name}!
+              </h1>
+            </div>
           </div>
-
-          <h1 className="font-brand mt-3 text-2xl font-black text-[#1C1F1A]">
-            Namaste, {user?.name}!
-          </h1>
-          <p className="mt-1 text-xs text-[#666960]">
+          <p className="mt-2 text-xs text-[#666960]">
             Welcome to Gharwanta Homemade Products Marketplace.
           </p>
 

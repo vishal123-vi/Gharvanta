@@ -19,6 +19,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import gharwantaLogo from '../../assets/gharwanta-logo.jpg';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { UserAvatar } from '../common/UserAvatar';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -138,9 +139,9 @@ export function Navbar() {
               </Link>
               <Link
                 to="/welcome"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-3.5 py-2 text-xs font-bold text-[#166534]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] py-1 pl-1.5 pr-3.5 text-xs font-bold text-[#166534]"
               >
-                <User className="h-3.5 w-3.5" />
+                <UserAvatar user={user} size="xs" />
                 {user.name.split(' ')[0]}
               </Link>
               <Link

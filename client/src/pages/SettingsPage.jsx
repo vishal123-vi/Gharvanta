@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { UserAvatar } from '../components/common/UserAvatar';
 import {
   AboutPanel,
   AddressesPanel,
@@ -144,9 +145,7 @@ export function SettingsPage() {
         >
           {/* Compact User Card */}
           <div className="flex items-center gap-3.5 rounded-2xl border border-[#EAE4D6] bg-white p-4 shadow-2xs dark:border-[#2A352B] dark:bg-[#1E271F]">
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-lg font-black text-[#166534]">
-              {initials}
-            </div>
+            <UserAvatar user={user} size="md" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-brand text-base font-black text-[#1C1F1A] dark:text-white">
                 {user?.name}

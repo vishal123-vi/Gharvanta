@@ -1,6 +1,7 @@
 import {
   Bell,
   Bike,
+  Camera,
   CheckCircle2,
   Globe,
   Headphones,
@@ -18,12 +19,14 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '../../api/authApi';
 import { orderApi } from '../../api/orderApi';
 import { formatINR, ORDER_STATUS_META } from '../../utils/formatters';
+import { resizeAvatarFile } from '../../utils/imageUtils';
 import { FormField } from '../auth/FormField';
+import { UserAvatar } from '../common/UserAvatar';
 
 const EMPTY_ADDRESS = {
   label: 'Home',
@@ -48,6 +51,8 @@ export function ProfilePanel({ user, refreshUser, onNotify }) {
     user?.isAvailableForDelivery !== false
   );
   const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (!user) return;
@@ -86,6 +91,36 @@ export function ProfilePanel({ user, refreshUser, onNotify }) {
     }
   };
 
+  const handleAvatarSelect = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const dataUrl = await resizeAvatarFile(file, 256, 0.82);
+      await authApi.updateProfile({ avatar: dataUrl });
+      await refreshUser();
+      onNotify('success', 'Profile picture updated!');
+    } catch (err) {
+      onNotify('error', err.message);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setUploadingAvatar(true);
+    try {
+      await authApi.updateProfile({ avatar: '' });
+      await refreshUser();
+      onNotify('success', 'Profile picture removed.');
+    } catch (err) {
+      onNotify('error', err.message);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const isSeller = user?.role === 'seller' || user?.role === 'restaurant';
   const isRider = user?.role === 'delivery';
 
@@ -96,8 +131,61 @@ export function ProfilePanel({ user, refreshUser, onNotify }) {
           Profile Details
         </h2>
         <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-          Update your personal details and contact information.
+          Update your profile picture, personal details &amp; contact info.
         </p>
+      </div>
+
+      {/* Profile Picture Uploader */}
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#EAE4D6] bg-[#FAF8F2] p-4 dark:border-[#2C372D] dark:bg-[#161D17]">
+        <div className="relative">
+          <UserAvatar user={user} size="xl" />
+          <button
+            type="button"
+            disabled={uploadingAvatar}
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Change profile photo"
+            className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#166534] text-white shadow hover:bg-[#14532D]"
+          >
+            <Camera className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-extrabold text-[#1C1F1A] dark:text-white">
+            Profile Picture
+          </div>
+          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+            PNG, JPG ya WebP photo chunein (automatically square crop &amp; compress ho jayegi).
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/*"
+              onChange={handleAvatarSelect}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingAvatar}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#166534] px-4 py-1.5 text-xs font-extrabold text-white hover:bg-[#14532D] disabled:opacity-60"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              {uploadingAvatar ? 'Uploading...' : user?.avatar ? 'Change Photo' : 'Upload Photo'}
+            </button>
+            {user?.avatar ? (
+              <button
+                type="button"
+                disabled={uploadingAvatar}
+                onClick={handleRemoveAvatar}
+                className="rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

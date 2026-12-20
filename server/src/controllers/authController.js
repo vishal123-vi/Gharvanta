@@ -22,6 +22,7 @@ function serializeUser(user) {
     role: user.role,
     shopName: user.shopName || '',
     shopCity: user.shopCity || '',
+    avatar: user.avatar || '',
     vehicleType: user.vehicleType || '',
     isAvailableForDelivery: user.isAvailableForDelivery !== false,
     notificationsEnabled: user.notificationsEnabled !== false,
@@ -203,6 +204,7 @@ export const googleLogin = asyncHandler(async (req, res) => {
       name: payload.name || normalizedEmail.split('@')[0],
       email: normalizedEmail,
       googleId: payload.sub,
+      avatar: payload.picture || '',
       authProvider: 'google',
       role: assignedRole,
       acceptedTermsAt: new Date(),
@@ -244,6 +246,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
     isAvailableForDelivery,
     notificationsEnabled,
     preferredTheme,
+    avatar,
   } = req.body;
 
   if (name && String(name).trim().length >= 2) user.name = String(name).trim();
@@ -281,6 +284,23 @@ export const updateProfile = asyncHandler(async (req, res) => {
   }
   if (preferredTheme && ['light', 'dark'].includes(preferredTheme)) {
     user.preferredTheme = preferredTheme;
+  }
+  if (avatar !== undefined) {
+    const val = String(avatar).trim();
+    if (val === '') {
+      user.avatar = '';
+    } else {
+      const validFormat =
+        /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(val) ||
+        /^https?:\/\//i.test(val);
+      if (!validFormat) {
+        throw new ApiError(400, 'Sirf PNG, JPG ya WebP image upload karein');
+      }
+      if (val.length > 500000) {
+        throw new ApiError(400, 'Profile photo bahut badi hai (max ~350KB)');
+      }
+      user.avatar = val;
+    }
   }
 
   await user.save();
