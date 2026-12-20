@@ -4,6 +4,12 @@ import { Link } from 'react-router-dom';
 import { productApi } from '../api/productApi';
 import heroAcharImg from '../assets/hero-achar.jpg';
 import jarChilliImg from '../assets/jar-chilli.jpg';
+import {
+  ContactNewsletterSection,
+  FeaturesSection,
+  HowItWorksSection,
+  TestimonialsSection,
+} from '../components/home/HomeSections';
 import { ProductCard } from '../components/product/ProductCard';
 
 export function HomePage() {
@@ -68,6 +74,10 @@ export function HomePage() {
 
             <p className="mt-2.5 font-serif text-xl italic font-semibold text-[#2E312B] sm:text-2xl">
               Swad bhi, Sehat bhi...
+            </p>
+            <p className="mt-2 max-w-md text-sm text-[#4B5563]">
+              Dadi-Nani ki rasoi se taaza achar, dhoop me sukhe papad, chakki masale aur desi ghee
+              mithai — Cash on Delivery ke saath.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -211,6 +221,11 @@ export function HomePage() {
           </Link>
         </div>
       </section>
+
+      <FeaturesSection />
+      <HowItWorksSection />
+      <TestimonialsSection />
+      <ContactNewsletterSection />
     </div>
   );
 }
