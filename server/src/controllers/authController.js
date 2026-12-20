@@ -232,9 +232,33 @@ export const getMe = asyncHandler(async (req, res) => {
 
 export const updateProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
-  const { name, shopName, shopCity, vehicleType, isAvailableForDelivery } = req.body;
+  const { name, email, phone, shopName, shopCity, vehicleType, isAvailableForDelivery } =
+    req.body;
 
   if (name && String(name).trim().length >= 2) user.name = String(name).trim();
+
+  if (email !== undefined) {
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (normalizedEmail && normalizedEmail !== user.email) {
+      const taken = await User.findOne({ email: normalizedEmail, _id: { $ne: user._id } });
+      if (taken) {
+        throw new ApiError(409, 'Ye email kisi aur account se linked hai');
+      }
+      user.email = normalizedEmail;
+    }
+  }
+
+  if (phone !== undefined) {
+    const normalizedPhone = String(phone).trim();
+    if (normalizedPhone && normalizedPhone !== user.phone) {
+      const taken = await User.findOne({ phone: normalizedPhone, _id: { $ne: user._id } });
+      if (taken) {
+        throw new ApiError(409, 'Ye mobile number kisi aur account me registered hai');
+      }
+      user.phone = normalizedPhone;
+    }
+  }
+
   if (shopName !== undefined) user.shopName = String(shopName).trim();
   if (shopCity !== undefined) user.shopCity = String(shopCity).trim();
   if (vehicleType !== undefined) user.vehicleType = String(vehicleType).trim();
@@ -244,6 +268,32 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
   await user.save();
   res.json({ success: true, user: serializeUser(user) });
+});
+
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword, confirmPassword } = req.body;
+  if (!newPassword || String(newPassword).length < 6) {
+    throw new ApiError(400, 'Naya password kam se kam 6 characters ka hona chahiye');
+  }
+  if (confirmPassword !== undefined && String(newPassword) !== String(confirmPassword)) {
+    throw new ApiError(400, 'New password aur Confirm password match nahi kar rahe');
+  }
+
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (!user) {
+    throw new ApiError(404, 'User nahi mila');
+  }
+
+  if (user.passwordHash) {
+    if (!currentPassword || !(await user.comparePassword(String(currentPassword)))) {
+      throw new ApiError(401, 'Current password galat hai');
+    }
+  }
+
+  user.passwordHash = await bcrypt.hash(String(newPassword), 10);
+  await user.save();
+
+  res.json({ success: true, message: 'Password safaltapoorvak update ho gaya' });
 });
 
 export const addAddress = asyncHandler(async (req, res) => {

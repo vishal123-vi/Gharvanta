@@ -30,10 +30,17 @@ export function CheckoutPage() {
 
   useEffect(() => {
     if (user) {
+      const saved = user.savedAddresses?.[0];
       setAddress((prev) => ({
         ...prev,
-        fullName: prev.fullName || user.name || '',
-        phone: prev.phone || user.phone || '',
+        fullName: saved?.fullName || prev.fullName || user.name || '',
+        phone: saved?.phone || prev.phone || user.phone || '',
+        villageOrStreet: saved?.villageOrStreet || prev.villageOrStreet || '',
+        landmark: saved?.landmark || prev.landmark || '',
+        tehsil: saved?.tehsil || prev.tehsil || '',
+        district: saved?.district || prev.district || '',
+        state: saved?.state || prev.state || 'Uttar Pradesh',
+        pincode: saved?.pincode || prev.pincode || '',
       }));
     }
   }, [user]);
@@ -100,6 +107,38 @@ export function CheckoutPage() {
       <h1 className="font-brand text-2xl font-black text-[#1C1F1A]">
         Delivery Address &amp; Cash on Delivery
       </h1>
+
+      {user?.savedAddresses?.length > 0 ? (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {user.savedAddresses.map((saved) => (
+            <button
+              key={saved._id}
+              type="button"
+              onClick={() =>
+                setAddress({
+                  fullName: saved.fullName || '',
+                  phone: saved.phone || '',
+                  alternatePhone: saved.alternatePhone || '',
+                  villageOrStreet: saved.villageOrStreet || '',
+                  landmark: saved.landmark || '',
+                  tehsil: saved.tehsil || '',
+                  district: saved.district || '',
+                  state: saved.state || '',
+                  pincode: saved.pincode || '',
+                })
+              }
+              className="shrink-0 rounded-xl border border-[#166534]/30 bg-white px-3.5 py-2 text-left text-xs shadow-2xs hover:bg-[#F1F8F3]"
+            >
+              <div className="font-extrabold text-[#166534]">
+                {saved.label}: {saved.fullName}
+              </div>
+              <div className="text-[#4B5563]">
+                {saved.villageOrStreet}, {saved.district} - {saved.pincode}
+              </div>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

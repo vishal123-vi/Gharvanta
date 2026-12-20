@@ -28,6 +28,14 @@ export const authApi = {
 
   updateProfile: (payload) => axiosClient.put('/auth/me', payload).then((r) => r.data),
 
+  changePassword: (payload) =>
+    axiosClient.put('/auth/change-password', payload).then((r) => r.data),
+
+  addAddress: (payload) => axiosClient.post('/auth/me/addresses', payload).then((r) => r.data),
+
+  deleteAddress: (addressId) =>
+    axiosClient.delete(`/auth/me/addresses/${addressId}`).then((r) => r.data),
+
   login: ({ identifier, password, rememberMe }) =>
     axiosClient.post('/auth/login', { identifier, password, rememberMe }).then((r) => r.data),
 

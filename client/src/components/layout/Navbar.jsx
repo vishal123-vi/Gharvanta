@@ -7,6 +7,7 @@ import {
   Package,
   Phone,
   Search,
+  Settings,
   ShoppingCart,
   Store,
   Truck,
@@ -142,6 +143,13 @@ export function Navbar() {
                 <User className="h-3.5 w-3.5" />
                 {user.name.split(' ')[0]}
               </Link>
+              <Link
+                to="/settings"
+                aria-label="Settings"
+                className="rounded-full p-2 text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#166534]"
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
               <button
                 type="button"
                 onClick={logout}
@@ -251,6 +259,13 @@ export function Navbar() {
                   className="flex-1 rounded-full bg-[#E8F5E9] py-2.5 text-center text-xs font-bold text-[#166534]"
                 >
                   {user.name}
+                </Link>
+                <Link
+                  to="/settings"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-full border border-[#D1D5DB] px-3.5 py-2.5 text-xs font-bold text-[#374151]"
+                >
+                  Settings
                 </Link>
                 <button
                   type="button"

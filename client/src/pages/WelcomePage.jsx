@@ -1,5 +1,5 @@
-import { CheckCircle2, LogOut, Mail, Phone, Shield } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, LogOut, Mail, Phone, Settings, Shield } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { BotanicalCornerLeaves, GharwantaLogo } from '../components/auth/GharwantaBrand';
 import { useAuth } from '../context/AuthContext';
 
@@ -51,14 +51,23 @@ export function WelcomePage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="mt-5 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white text-sm font-extrabold text-red-700 hover:bg-red-50"
-          >
-            <LogOut className="h-4 w-4" />
-            Logout
-          </button>
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <Link
+              to="/settings"
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#166534] text-sm font-extrabold text-white hover:bg-[#14532D]"
+            >
+              <Settings className="h-4 w-4" />
+              Settings
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white text-sm font-extrabold text-red-700 hover:bg-red-50"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
+          </div>
         </div>
 
         <BotanicalCornerLeaves />
