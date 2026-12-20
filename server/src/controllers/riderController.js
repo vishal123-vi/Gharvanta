@@ -59,6 +59,7 @@ export const acceptDeliveryOrder = asyncHandler(async (req, res) => {
     {
       _id: req.params.id,
       assignedRider: null,
+      user: { $ne: req.user._id },
       orderStatus: { $in: ['CONFIRMED', 'PACKED'] },
     },
     {

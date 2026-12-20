@@ -72,6 +72,9 @@ export const upsertCartItem = asyncHandler(async (req, res) => {
   if (!product || !product.isAvailable) {
     throw new ApiError(404, 'Product uplabdh nahi hai');
   }
+  if (product.seller && String(product.seller) === String(req.user._id)) {
+    throw new ApiError(400, 'Seller apna khud ka product cart me add nahi kar sakta');
+  }
   const variant = product.variants.id(variantId);
   if (!variant) {
     throw new ApiError(404, 'Chuna gaya pack weight nahi mila');

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { productApi } from '../api/productApi';
 import { QuantityStepper } from '../components/common/QuantityStepper';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { formatINR } from '../utils/formatters';
 import { resolveProductImage } from '../utils/productImages';
@@ -10,6 +11,7 @@ import { resolveProductImage } from '../utils/productImages';
 export function ProductDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { addToCart } = useCart();
 
   const [product, setProduct] = useState(null);
@@ -60,6 +62,9 @@ export function ProductDetailPage() {
   const variants = product.variants || [];
   const activeVariant = variants[selectedIdx] || variants[0];
   const imgSrc = resolveProductImage(product);
+  const isOwnProduct = Boolean(
+    user && product.seller && String(product.seller) === String(user.id)
+  );
 
   const handleAdd = async (goToCheckout = false) => {
     if (!activeVariant || activeVariant.stock <= 0) return;
@@ -174,25 +179,36 @@ export function ProductDetailPage() {
             />
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <button
-              type="button"
-              disabled={!activeVariant || activeVariant.stock <= 0}
-              onClick={() => handleAdd(false)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-[#166534] bg-white px-4 text-sm font-extrabold text-[#166534] hover:bg-[#E8F5E9] disabled:opacity-50"
-            >
-              {added ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
-              {added ? 'Added to Cart' : 'Add to Cart'}
-            </button>
-            <button
-              type="button"
-              disabled={!activeVariant || activeVariant.stock <= 0}
-              onClick={() => handleAdd(true)}
-              className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#166534] px-4 text-sm font-extrabold text-white shadow hover:bg-[#14532D] disabled:opacity-50"
-            >
-              Buy Now (COD)
-            </button>
-          </div>
+          {isOwnProduct ? (
+            <div className="mt-5">
+              <Link
+                to="/seller"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border-2 border-[#166534] bg-[#F1F8F3] px-4 text-sm font-extrabold text-[#166534] hover:bg-[#DCFCE7]"
+              >
+                Ye aapka apna product hai — Seller Hub me Manage karein
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                disabled={!activeVariant || activeVariant.stock <= 0}
+                onClick={() => handleAdd(false)}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-[#166534] bg-white px-4 text-sm font-extrabold text-[#166534] hover:bg-[#E8F5E9] disabled:opacity-50"
+              >
+                {added ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+                {added ? 'Added to Cart' : 'Add to Cart'}
+              </button>
+              <button
+                type="button"
+                disabled={!activeVariant || activeVariant.stock <= 0}
+                onClick={() => handleAdd(true)}
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#166534] px-4 text-sm font-extrabold text-white shadow hover:bg-[#14532D] disabled:opacity-50"
+              >
+                Buy Now (COD)
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,14 +1,20 @@
 import { Check, Star } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { formatINR } from '../../utils/formatters';
 import { resolveProductImage, resolveProductRating } from '../../utils/productImages';
 
 export function ProductCard({ product }) {
+  const { user } = useAuth();
   const { addToCart } = useCart();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [added, setAdded] = useState(false);
+
+  const isOwnProduct = Boolean(
+    user && product.seller && String(product.seller) === String(user.id)
+  );
 
   const variants = product.variants || [];
   const activeVariant = variants[selectedIdx] || variants[0];
@@ -91,28 +97,37 @@ export function ProductCard({ product }) {
           ) : null}
         </div>
 
-        <button
-          type="button"
-          disabled={!activeVariant || activeVariant.stock <= 0}
-          onClick={handleAdd}
-          className={`inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full px-4 text-xs font-extrabold transition active:scale-95 ${
-            added
-              ? 'bg-[#15803D] text-white'
-              : activeVariant?.stock <= 0
-                ? 'cursor-not-allowed bg-stone-200 text-stone-500'
-                : 'bg-[#166534] text-white shadow-xs hover:bg-[#14532D]'
-          }`}
-        >
-          {added ? (
-            <>
-              <Check className="h-3.5 w-3.5" /> Added
-            </>
-          ) : activeVariant?.stock <= 0 ? (
-            'Out of Stock'
-          ) : (
-            'Add to Cart'
-          )}
-        </button>
+        {isOwnProduct ? (
+          <Link
+            to="/seller"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-full border border-[#166534] bg-[#F1F8F3] px-3.5 text-xs font-extrabold text-[#166534] hover:bg-[#DCFCE7]"
+          >
+            Your Product
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled={!activeVariant || activeVariant.stock <= 0}
+            onClick={handleAdd}
+            className={`inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full px-4 text-xs font-extrabold transition active:scale-95 ${
+              added
+                ? 'bg-[#15803D] text-white'
+                : activeVariant?.stock <= 0
+                  ? 'cursor-not-allowed bg-stone-200 text-stone-500'
+                  : 'bg-[#166534] text-white shadow-xs hover:bg-[#14532D]'
+            }`}
+          >
+            {added ? (
+              <>
+                <Check className="h-3.5 w-3.5" /> Added
+              </>
+            ) : activeVariant?.stock <= 0 ? (
+              'Out of Stock'
+            ) : (
+              'Add to Cart'
+            )}
+          </button>
+        )}
       </div>
     </div>
   );

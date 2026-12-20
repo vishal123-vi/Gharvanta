@@ -58,6 +58,10 @@ export const createOrder = asyncHandler(async (req, res) => {
         throw new ApiError(404, 'Ek ya zyada product abhi uplabdh nahi hain');
       }
 
+      if (req.user && product.seller && String(product.seller) === String(req.user._id)) {
+        throw new ApiError(400, 'Seller apna khud ka product order nahi kar sakta');
+      }
+
       const variant = product.variants.id(rawItem.variantId);
       if (!variant) {
         throw new ApiError(404, `${product.name} ka chuna gaya pack nahi mila`);
