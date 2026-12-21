@@ -11,6 +11,10 @@ export async function connectDB() {
     return { usingMemoryServer: false };
   }
 
+  if (env.nodeEnv === 'production') {
+    throw new Error('MONGO_URI is required in production; refusing to use an in-memory database.');
+  }
+
   try {
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     const memServer = await MongoMemoryServer.create();

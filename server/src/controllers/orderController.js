@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { Cart } from '../models/Cart.js';
@@ -12,7 +13,7 @@ function generateOrderNumber() {
     2,
     '0'
   )}${String(now.getDate()).padStart(2, '0')}`;
-  const rand = Math.floor(1000 + Math.random() * 9000);
+  const rand = randomBytes(8).toString('hex').toUpperCase();
   return `GHV-${yymmdd}-${rand}`;
 }
 

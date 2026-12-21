@@ -55,8 +55,6 @@ function serializeUser(user) {
   };
 }
 
-const PUBLIC_ROLES = ['customer', 'seller', 'delivery', 'restaurant'];
-
 export const register = asyncHandler(async (req, res) => {
   const {
     name,
@@ -65,10 +63,6 @@ export const register = asyncHandler(async (req, res) => {
     password,
     confirmPassword,
     acceptedTerms,
-    role,
-    shopName,
-    shopCity,
-    vehicleType,
   } = req.body;
   if (!name || !phone || !password) {
     throw new ApiError(400, 'Full Name, mobile number, and password are required');
@@ -85,8 +79,6 @@ export const register = asyncHandler(async (req, res) => {
   if (acceptedTerms === false) {
     throw new ApiError(400, 'Please accept the Terms & Conditions to continue');
   }
-
-  const assignedRole = PUBLIC_ROLES.includes(role) ? role : 'customer';
 
   const normalizedPhone = String(phone).trim();
   const normalizedEmail = email ? String(email).trim().toLowerCase() : '';
@@ -109,10 +101,7 @@ export const register = asyncHandler(async (req, res) => {
     name: String(name).trim(),
     phone: normalizedPhone,
     passwordHash,
-    role: assignedRole,
-    shopName: shopName ? String(shopName).trim() : '',
-    shopCity: shopCity ? String(shopCity).trim() : '',
-    vehicleType: vehicleType ? String(vehicleType).trim() : '',
+    role: 'customer',
     acceptedTermsAt: acceptedTerms ? new Date() : null,
   };
   if (normalizedEmail) {
@@ -199,7 +188,7 @@ export const googleLogin = asyncHandler(async (req, res) => {
     );
   }
 
-  const { credential, role } = req.body;
+  const { credential } = req.body;
   if (!credential) {
     throw new ApiError(400, 'Google credential token is required');
   }
@@ -226,14 +215,13 @@ export const googleLogin = asyncHandler(async (req, res) => {
   });
 
   if (!user) {
-    const assignedRole = PUBLIC_ROLES.includes(role) ? role : 'customer';
     user = await User.create({
       name: payload.name || normalizedEmail.split('@')[0],
       email: normalizedEmail,
       googleId: payload.sub,
       avatar: payload.picture || '',
       authProvider: 'google',
-      role: assignedRole,
+      role: 'customer',
       acceptedTermsAt: new Date(),
     });
   } else {

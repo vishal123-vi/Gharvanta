@@ -17,6 +17,8 @@ import userRoutes from './routes/userRoutes.js';
 
 export const app = express();
 
+app.set('trust proxy', env.trustProxyHops);
+
 app.use(
   cors({
     origin: env.clientUrl === '*' ? true : [env.clientUrl, 'http://localhost:5173'],
@@ -30,6 +32,15 @@ app.get('/api/health', (_req, res) => {
     success: true,
     service: 'Gharvanta API',
     dbState: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  });
+});
+
+app.get('/api/ready', (_req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    success: dbConnected,
+    service: 'Gharvanta API',
+    dbState: dbConnected ? 'connected' : 'disconnected',
   });
 });
 

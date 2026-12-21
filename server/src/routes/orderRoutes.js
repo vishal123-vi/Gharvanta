@@ -11,13 +11,14 @@ import {
   verifyUpiPayment,
 } from '../controllers/orderController.js';
 import { optionalAuth, protect } from '../middlewares/authMiddleware.js';
+import { orderTrackingRateLimiter } from '../middlewares/rateLimitMiddleware.js';
 
 const router = Router();
 
 router.post('/', optionalAuth, createOrder);
 router.get('/', protect, getMyOrders);
 router.get('/my', protect, getMyOrders);
-router.get('/track/:orderNumber', optionalAuth, trackOrder);
+router.get('/track/:orderNumber', orderTrackingRateLimiter, optionalAuth, trackOrder);
 router.get('/:id', protect, getOrderById);
 router.patch('/:id/cancel', protect, cancelOrder);
 router.put('/:id/cancel', protect, cancelOrder);

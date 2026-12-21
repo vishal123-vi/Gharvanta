@@ -1,13 +1,9 @@
 import {
   ArrowRight,
-  Bike,
-  Check,
-  ChefHat,
   Loader2,
   Lock,
   Mail,
   Phone,
-  Store,
   User,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -23,13 +19,6 @@ import {
 import { FormField } from './FormField';
 import { GoogleAuthButton } from './GoogleAuthButton';
 
-const ROLE_OPTIONS = [
-  { id: 'customer', icon: User },
-  { id: 'seller', icon: Store },
-  { id: 'delivery', icon: Bike },
-  { id: 'restaurant', icon: ChefHat },
-];
-
 export function RegisterForm({ onSuccess, onSwitchToLogin }) {
   const { register } = useAuth();
   const { t } = useLanguage();
@@ -39,9 +28,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState('customer');
-  const [shopName, setShopName] = useState('');
-  const [vehicleType, setVehicleType] = useState('Bike');
+  const role = 'customer';
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [errors, setErrors] = useState({});
@@ -84,9 +71,6 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }) {
         password,
         confirmPassword,
         acceptedTerms,
-        role,
-        shopName: role === 'seller' || role === 'restaurant' ? shopName.trim() : '',
-        vehicleType: role === 'delivery' ? vehicleType.trim() : '',
       });
       onSuccess?.(user);
     } catch (err) {
@@ -193,69 +177,9 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }) {
           error={errors.confirmPassword}
         />
 
-        <div className="pt-1">
-          <p className="mb-1.5 text-[12px] font-extrabold text-[#1C1F1A]">{t.selectRole}</p>
-          <div className="grid grid-cols-4 gap-2">
-            {ROLE_OPTIONS.map((item) => {
-              const Icon = item.icon;
-              const active = role === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setRole(item.id)}
-                  className={`relative flex flex-col items-center justify-center rounded-xl border px-1 py-2 text-center transition ${
-                    active
-                      ? 'border-2 border-[#166534] bg-[#F1F8F3]'
-                      : 'border-[#E5E3DB] bg-white hover:bg-[#F7F6F1]'
-                  }`}
-                >
-                  {active ? (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#166534] text-white">
-                      <Check className="h-2.5 w-2.5 stroke-[3]" />
-                    </span>
-                  ) : null}
-                  <Icon className={`h-4 w-4 ${active ? 'text-[#166534]' : 'text-[#4B4E46]'}`} />
-                  <span
-                    className={`mt-1 whitespace-pre-line text-[10px] leading-tight ${
-                      active ? 'font-extrabold text-[#166534]' : 'font-semibold text-[#4B4E46]'
-                    }`}
-                  >
-                    {t.roles[item.id]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {role === 'seller' || role === 'restaurant' ? (
-            <div className="mt-2.5">
-              <FormField
-                id="reg-shop-name"
-                label={role === 'restaurant' ? 'Kitchen / Restaurant Name' : 'Shop / Rasoi Name'}
-                stacked
-                icon={Store}
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-                placeholder="e.g. Maa Annapurna Rasoi"
-              />
-            </div>
-          ) : null}
-
-          {role === 'delivery' ? (
-            <div className="mt-2.5">
-              <FormField
-                id="reg-vehicle"
-                label="Delivery Vehicle"
-                stacked
-                icon={Bike}
-                value={vehicleType}
-                onChange={(e) => setVehicleType(e.target.value)}
-                placeholder="e.g. Bike / Scooter / Cycle"
-              />
-            </div>
-          ) : null}
-        </div>
+        <p className="text-xs text-[#666960]">
+          Seller, restaurant, and delivery accounts require verification and are not available for self-registration yet.
+        </p>
 
         <div className="pt-0.5">
           <label className="inline-flex cursor-pointer items-start gap-2 text-[11.5px] text-[#3B3E36]">

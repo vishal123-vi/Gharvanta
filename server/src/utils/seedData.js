@@ -41,6 +41,10 @@ const CATEGORIES = [
  * Populate categories, sample homemade products, and default admin account.
  */
 export async function seedSampleData() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Sample data seeding is disabled in production.');
+  }
+
   console.log('Seeding categories...');
   const categoryMap = {};
   for (const cat of CATEGORIES) {

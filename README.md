@@ -23,3 +23,15 @@ cd client
 npm install
 npm run dev
 ```
+
+## Production safety
+
+- Set `NODE_ENV=production`, `MONGO_URI`, and a unique `JWT_SECRET` of at least 32 characters. The API fails at startup if production secrets or MongoDB configuration are missing.
+- Keep `TRUST_PROXY_HOPS=0` unless the API is behind a reverse proxy; then set it to the exact number of trusted proxy hops.
+- `/api/health` is a liveness check; `/api/ready` returns `503` until MongoDB is connected.
+- Authentication and order-tracking endpoints are rate-limited per server process. Use a shared rate-limit store before deploying multiple API instances.
+- Seller, restaurant, and delivery accounts are not self-service until verification is implemented. Review any existing privileged accounts before deployment. The sample seed command is disabled in production.
+
+## Design reference
+
+Selected operational principles were adapted from [System Design Journey](https://github.com/xDAnkit/system-design-journey): validated configuration, readiness checks, and endpoint rate limits. No source code was copied.
